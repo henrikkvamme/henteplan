@@ -357,6 +357,7 @@
     .answer :where(#next) span {
       display: inline-block;
       max-width: 100%;
+      margin: 0 0.5em;
     }
     #next span:before {
       display: inline-block;
@@ -402,12 +403,8 @@
       border-top: 1px solid #b1d1fa38;
     }
     time {
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    time {
       color: #d4e4f6;
+      white-space: nowrap;
     }
     .actions {
       gap: 10px;
@@ -446,6 +443,8 @@
       color: #a1f2c6;
     }
     .later span {
+      display: inline-block;
+      max-width: 100%;
       text-wrap: balance;
     }
     #subscribe span {
@@ -1277,25 +1276,14 @@
       return text[0].toUpperCase() + text.slice(1);
     }
     function showFractions(names, types) {
-      const parts =
-        names.length > 2
-          ? new Intl.ListFormat("nb-NO").formatToParts(names)
-          : names.map((value) => ({ type: "element", value }));
-      for (const { type, value } of parts) {
-        if (type === "literal") {
-          $("#next").append(value);
-          continue;
-        }
-        if (names.length === 2 && value === names[1]) {
-          $("#next").append(" · ");
-        }
+      for (const value of names) {
         const item = document.createElement("span");
         item.textContent = value;
         item.style.setProperty(
           "--lid",
           bins[types.get(value)]?.lid ?? "#ccd7e2"
         );
-        $("#next").append(item);
+        $("#next").append(item, " ");
       }
     }
     function render(pickups) {
@@ -1324,10 +1312,10 @@
           continue;
         }
         if (seen.size === 0) {
-          headline(date(iso, true));
+          title.textContent = date(iso, true).replace(lastWord, "\u00a0$1");
           showFractions(names, types);
           $("#announcement").textContent =
-            `${title.textContent}: ${$("#next").textContent}`;
+            `${title.textContent}: ${names.join(", ")}`;
           showTruck([...types.values()]);
         } else {
           const row = document.createElement("li");
@@ -1335,7 +1323,11 @@
           time.dateTime = iso;
           time.textContent = date(iso, false);
           const text = document.createElement("span");
-          text.textContent = names.join(", ");
+          for (const [i, name] of names.entries()) {
+            const item = document.createElement("span");
+            item.textContent = i < names.length - 1 ? `${name},` : name;
+            text.append(item, " ");
+          }
           row.append(time, text);
           later.append(row);
         }
