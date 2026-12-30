@@ -1,7 +1,7 @@
 # Waste Providers — Norway Coverage Report
 
 Comprehensive documentation of Norwegian waste collection providers, their APIs, and coverage gaps.
-Last updated: 2026-02-25.
+Last updated: 2026-12-30.
 
 Norway has **356 municipalities**. This document tracks which are covered, which could be covered, and which have no feasible integration path.
 
@@ -12,8 +12,9 @@ Norway has **356 municipalities**. This document tracks which are covered, which
 - **ID:** `trv`
 - **API:** WordPress REST JSON, no auth
 - **Endpoints:**
-  - Address search: `GET https://trv.no/wp-json/wasteplan/v2/adress?s={query}`
-  - Pickup calendar: `GET https://trv.no/wp-json/wasteplan/v2/calendar?id={locationId}`
+  - Address search: `GET https://trv.no/wp-json/trv/v1/adresse-sok?s={query}`
+  - Pickup calendar: `GET https://trv.no/wp-json/trv/v1/tommeplan/{locationId}`
+- **Old ids:** the `wasteplan/v2` service ends on 2027-01-04. Its calendar still names the address of an old id, which the provider looks up again.
 - **Municipalities:** Trondheim
 
 ### BIR
@@ -25,13 +26,13 @@ Norway has **356 municipalities**. This document tracks which are covered, which
 ### Oslo (Renovasjonsetaten)
 
 - **ID:** `oslo`
-- **API:** REST JSON (Geonorge address lookup + frequency-based date generation)
+- **API:** REST JSON (Geonorge address lookup + frequency-based date generation). Oslo sends `01.01.0001` while it does not know the next pickup; the provider then gives no date.
 - **Municipalities:** Oslo
 
 ### Norkart (MinRenovasjon)
 
 - **ID:** `norkart`
-- **API:** REST JSON via Azure proxy at `norkartrenovasjon.azurewebsites.net/proxyserver.ashx`
+- **API:** REST JSON via Azure proxy at `minrenovasjonweb.api.nkprod.no/edge/proxyserver.ashx`
 - **Auth:** Static app key header `RenovasjonAppKey: AE13DEEC-804F-4615-A74E-B4FAC11F0A30` + `Kommunenr` header
 - **Endpoints:**
   - Customer list: `GET https://www.webatlas.no/wacloud/servicerepository/CatalogueService.svc/json/GetRegisteredAppCustomers?Appid=MobilOS-NorkartRenovasjon`
@@ -85,10 +86,10 @@ Norway has **356 municipalities**. This document tracks which are covered, which
 ### RfD (Renovasjonsselskapet for Drammensregionen)
 
 - **ID:** `rfd`
-- **API:** Enonic XP service REST, no auth
+- **API:** JSON address search + HTML calendar scraping, no auth
 - **Endpoints:**
-  - Address search: `GET https://www.rfd.no/_/service/com.enonic.app.rfd/addressLookup?query={query}`
-  - Pickup calendar: `GET https://www.rfd.no/_/service/com.enonic.app.rfd/pickupDays?id={locationId}`
+  - Address search: `GET https://www.rfd.no/_/com.enonic.app.rfd:collectionDaySearch?q={query}`
+  - Pickup calendar: `GET https://www.rfd.no/?gate={street}&nr={number}&postnr={postalCode}&utskrift=1`
 - **Fraction ID mapping:** 1=Matavfall, 2=Papiravfall, 3=Restavfall, 4/5=Glass- og metallemballasje, 7/11=Plastemballasje
 - **Municipalities:** Drammen, Lier, Ovre Eiker, Modum, Sigdal
 
@@ -99,7 +100,7 @@ Norway has **356 municipalities**. This document tracks which are covered, which
 - **Endpoints:**
   - Stavanger address: `GET https://www.stavanger.kommune.no/api/renovasjonservice/GroupedAddressSearch?address={query}`
   - Sandnes address: `GET https://www.hentavfall.no/api/renovasjonservice/AddressSearch?address={query}&municipalityId=1108`
-  - Calendar: HTML pages parsed for `<tr class="waste-calendar__item">` rows
+  - Calendar: HTML pages parsed for `<tr class="waste-calendar__item">` rows, one `<tbody data-month="1-2027">` per month
 - **Municipalities:** Stavanger, Sandnes
 
 ### Innherred Renovasjon

@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { getProvider } from "@/providers/registry";
+import { sameHouse } from "@/addresses/house";
+import { getAllProviders, getProvider } from "@/providers/registry";
+import { searchProvider } from "@/providers/search";
 import {
   assertValidAddress,
   assertValidPickup,
@@ -7,13 +9,12 @@ import {
 } from "../setup";
 
 // noinspection MagicNumber
-const RETRY_DELAY_MS = 2 * 60 * 1000; // 2 minutes
-// Per-provider timeout: normal run + potential 2-min retry + second run
-const PROVIDER_TIMEOUT = 6 * 60 * 1000; // noinspection MagicNumber
+const RETRY_DELAY_MS = 30 * 1000;
+const PROVIDER_TIMEOUT = 3 * 60 * 1000; // noinspection MagicNumber
 
 interface AddressTestResult {
   error?: string;
-  passed: boolean;
+  pickups: number;
   query: string;
 }
 
@@ -22,120 +23,78 @@ async function testAddress(
   query: string
 ): Promise<AddressTestResult> {
   try {
-    const searchResults = await provider.searchAddress(query);
-    if (searchResults.length === 0) {
-      return {
-        query,
-        passed: false,
-        error: "searchAddress returned 0 results",
-      };
+    const [house] = sameHouse(query, await searchProvider(provider, query));
+    if (!house) {
+      return { error: "the house was not found", pickups: 0, query };
     }
-    for (const result of searchResults) {
-      assertValidAddress(result as unknown as Record<string, unknown>);
-    }
+    assertValidAddress(house as unknown as Record<string, unknown>);
 
-    const pickups = await provider.getPickups(searchResults[0].locationId);
-    if (!Array.isArray(pickups)) {
-      throw new Error("getPickups did not return an array");
-    }
-
+    const pickups = await provider.getPickups(house.locationId);
     for (const pickup of pickups) {
       assertValidPickup(pickup as unknown as Record<string, unknown>);
     }
-
-    return { query, passed: true };
+    return { pickups: pickups.length, query };
   } catch (err) {
     return {
-      query,
-      passed: false,
       error: err instanceof Error ? err.message : String(err),
+      pickups: 0,
+      query,
     };
   }
 }
 
-async function testAllAddresses(
-  provider: NonNullable<ReturnType<typeof getProvider>>,
-  addresses: string[]
-): Promise<AddressTestResult[]> {
-  const results: AddressTestResult[] = [];
-  for (const query of addresses) {
-    results.push(await testAddress(provider, query));
+/** One provider is down when no address gives a date, also without an error. */
+async function testProvider(providerId: string, addresses: string[]) {
+  const provider = getProvider(providerId);
+  if (!provider) {
+    throw new Error(`Provider ${providerId} not found in registry`);
   }
-  return results;
+  const results = await Promise.all(
+    addresses.map((query) => testAddress(provider, query))
+  );
+  const failures = results
+    .filter((r) => r.error)
+    .map((r) => `  - "${r.query}": ${r.error}`);
+  if (results.every((r) => r.pickups === 0)) {
+    failures.push("  - no address has an upcoming pickup");
+  }
+  const passed = results.filter((r) => !r.error).length;
+  return {
+    failures,
+    passed: results.some((r) => r.pickups > 0) ? passed : 0,
+    total: results.length,
+  };
 }
 
-function formatFailures(results: AddressTestResult[]): string {
-  return results
-    .filter((r) => !r.passed)
-    .map((r) => `  - "${r.query}": ${r.error}`)
-    .join("\n");
-}
+test("every provider has test addresses", () => {
+  expect(Object.keys(PROVIDER_FIXTURES).sort()).toEqual(
+    getAllProviders()
+      .map((p) => p.id)
+      .sort()
+  );
+});
 
-for (const [providerId, addresses] of Object.entries(PROVIDER_FIXTURES)) {
-  describe(`provider: ${providerId}`, () => {
-    test("provider exists in registry", () => {
-      expect(getProvider(providerId)).not.toBeNull();
-    });
-
-    test(
-      "all addresses return valid results",
+describe("providers", () => {
+  for (const [providerId, addresses] of Object.entries(PROVIDER_FIXTURES)) {
+    test.concurrent(
+      providerId,
       async () => {
-        const provider = getProvider(providerId);
-        if (!provider) {
-          throw new Error(`Provider ${providerId} not found in registry`);
-        }
-
-        const results = await testAllAddresses(provider, addresses);
-        const failures = results.filter((r) => !r.passed);
-        const passed = results.length - failures.length;
-
-        if (failures.length === 0) {
-          console.log(
-            `[status] provider=${providerId} passed=${passed} total=${results.length}`
+        let result = await testProvider(providerId, addresses);
+        if (result.failures.length > 0) {
+          console.warn(
+            `${providerId} failed, trying again in 30 seconds:\n${result.failures.join("\n")}`
           );
-          return;
+          await Bun.sleep(RETRY_DELAY_MS);
+          result = await testProvider(providerId, addresses);
         }
-
-        // Partial failure: some addresses failed but not all — likely stale
-        // addresses, not a provider outage. Fail immediately.
-        if (failures.length < addresses.length) {
-          console.log(
-            `[status] provider=${providerId} passed=${passed} total=${results.length}`
-          );
-          throw new Error(
-            `${failures.length}/${addresses.length} addresses failed:\n${formatFailures(results)}`
-          );
-        }
-
-        // Full outage: ALL addresses failed — likely a transient provider
-        // issue. Wait 2 minutes and retry before declaring failure.
-        console.warn(
-          `Provider ${providerId}: all ${addresses.length} addresses failed, retrying in 2 minutes...`
-        );
-        console.warn(formatFailures(results));
-
-        await Bun.sleep(RETRY_DELAY_MS);
-
-        console.warn(`Provider ${providerId}: retrying all addresses...`);
-        const retryResults = await testAllAddresses(provider, addresses);
-        const retryFailures = retryResults.filter((r) => !r.passed);
-
-        const retryPassed = retryResults.length - retryFailures.length;
         console.log(
-          `[status] provider=${providerId} passed=${retryPassed} total=${retryResults.length}`
+          `[status] provider=${providerId} passed=${result.passed} total=${result.total}`
         );
-
-        if (retryFailures.length > 0) {
-          throw new Error(
-            `Provider ${providerId}: retry still failed for ${retryFailures.length}/${addresses.length} addresses:\n${formatFailures(retryResults)}`
-          );
+        if (result.failures.length > 0) {
+          throw new Error(`${providerId}:\n${result.failures.join("\n")}`);
         }
-
-        console.warn(
-          `Provider ${providerId}: retry passed — outage was transient`
-        );
       },
       PROVIDER_TIMEOUT
     );
-  });
-}
+  }
+});

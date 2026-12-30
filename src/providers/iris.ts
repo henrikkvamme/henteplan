@@ -1,5 +1,6 @@
 import { parse as parseHtml } from "node-html-parser";
 import { normalizePickups } from "../fractions/classifier";
+import { MONTHS, nearestDate } from "../dates";
 import { withFallback } from "./cache";
 import type { AddressMatch, ProviderMeta, WasteProvider } from "./types";
 
@@ -13,25 +14,11 @@ const IRIS_SEARCH =
   "https://iris-salten.no/wp-content/themes/iris/data/location-search.php";
 const IRIS_CALENDAR = "https://iris-salten.no/privat/tommeplan/";
 
-const MONTH_MAP: Record<string, string> = {
-  januar: "01",
-  februar: "02",
-  mars: "03",
-  april: "04",
-  mai: "05",
-  juni: "06",
-  juli: "07",
-  august: "08",
-  september: "09",
-  oktober: "10",
-  november: "11",
-  desember: "12",
-};
-
 const DATE_RE = /(\d{1,2})\.\s*(\w+)/;
 
-function parseIrisCalendarHtml(
-  html: string
+export function parseIrisCalendarHtml(
+  html: string,
+  now = new Date()
 ): Array<{ date: string; fraction: string; fractionId: string }> {
   const root = parseHtml(html);
   const results: Array<{
@@ -39,7 +26,6 @@ function parseIrisCalendarHtml(
     fraction: string;
     fractionId: string;
   }> = [];
-  const year = new Date().getFullYear();
 
   const dateHeaders = root.querySelectorAll("h4.calendar__date");
   for (const header of dateHeaders) {
@@ -49,10 +35,10 @@ function parseIrisCalendarHtml(
 
     const day = (match[1] ?? "01").padStart(2, "0");
     const monthName = (match[2] ?? "").toLowerCase();
-    const month = MONTH_MAP[monthName];
+    const month = MONTHS[monthName];
     if (!month) continue;
 
-    const isoDate = `${year}-${month}-${day}`;
+    const isoDate = nearestDate(month, day, now);
 
     // Find the sibling <ul class="calendar__fractions">
     let sibling = header.nextElementSibling;

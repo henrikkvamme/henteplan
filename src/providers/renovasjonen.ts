@@ -8,62 +8,38 @@ interface RenovasjonenAddress {
   bNr: number;
   gNr: number;
   id: string;
+  kommune: string;
   kommuneNr: string;
   sNr: number;
 }
 
-const YEAR_RE = /(\d{4})/;
-const DATE_DD_MM_RE = /(\d{1,2})\.(\d{1,2})/;
+const MONTH_RE = /^(\d{1,2})-(\d{4})$/;
+const DAY_RE = /(\d{1,2})\.\d{1,2}/;
 
-function parseRenovasjonenCalendarHtml(
+export function parseRenovasjonenCalendarHtml(
   html: string
 ): Array<{ date: string; fraction: string; fractionId: string }> {
-  const root = parseHtml(html);
-  const results: Array<{ date: string; fraction: string; fractionId: string }> =
-    [];
-
-  const yearOption = root.querySelector(
-    "select option[selected], select option"
-  );
-  let defaultYear = new Date().getFullYear();
-  if (yearOption) {
-    const val = yearOption.getAttribute("value") ?? "";
-    const yearMatch = val.match(YEAR_RE);
-    if (yearMatch) {
-      defaultYear = Number(yearMatch[1]);
-    }
-  }
-
-  const rows = root.querySelectorAll("tr.waste-calendar__item");
-  for (const row of rows) {
-    const cells = row.querySelectorAll("td");
-    const dateCell = cells[0];
-    const fractionCell = cells[1];
-    if (!(dateCell && fractionCell)) {
-      continue;
-    }
-
-    const dateText = dateCell.text.trim();
-    const dateMatch = dateText.match(DATE_DD_MM_RE);
-    if (!dateMatch) {
-      continue;
-    }
-    const day = (dateMatch[1] ?? "01").padStart(2, "0");
-    const month = (dateMatch[2] ?? "01").padStart(2, "0");
-    const isoDate = `${defaultYear}-${month}-${day}`;
-
-    const images = fractionCell.querySelectorAll("img");
-    for (const img of images) {
-      const fraction = img.getAttribute("title") ?? "Ukjent";
-      results.push({
-        date: isoDate,
-        fraction,
-        fractionId: fraction.toLowerCase().replace(/\s+/g, "-"),
+  // One table body per month, named "1-2027".
+  return parseHtml(html)
+    .querySelectorAll("tbody[data-month]")
+    .flatMap((body) => {
+      const [, month = "", year] =
+        body.getAttribute("data-month")?.match(MONTH_RE) ?? [];
+      return body.querySelectorAll("tr.waste-calendar__item").flatMap((row) => {
+        const day = row.querySelector("td")?.text.match(DAY_RE)?.[1];
+        if (!(year && day)) {
+          return [];
+        }
+        return row.querySelectorAll("img").map((img) => {
+          const fraction = img.getAttribute("title") ?? "Ukjent";
+          return {
+            date: `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`,
+            fraction,
+            fractionId: fraction.toLowerCase().replace(/\s+/g, "-"),
+          };
+        });
       });
-    }
-  }
-
-  return results;
+    });
 }
 
 const meta: ProviderMeta = {
@@ -87,8 +63,8 @@ async function searchAddress(query: string): Promise<AddressMatch[]> {
     const stData = (await stRes.json()) as RenovasjonenAddress[];
     for (const a of stData) {
       results.push({
-        locationId: `stavanger|${a.id}|${a.gNr}|${a.bNr}|${a.sNr}`,
-        label: `${a.adresse}, Stavanger`,
+        locationId: `stavanger|${a.id}|${a.gNr}|${a.bNr}|${a.sNr}|${a.kommuneNr}`,
+        label: `${a.adresse}, ${a.kommune.replace(" kommune", "")}`,
       });
     }
   }
@@ -113,13 +89,15 @@ async function searchAddress(query: string): Promise<AddressMatch[]> {
 
 function getPickups(locationId: string) {
   return withFallback(`renovasjonen:${locationId}`, async () => {
-    const [variant, uuid, gNr, bNr, sNr] = locationId.split("|");
+    // Ids from before 2027 end without the municipality.
+    const [variant, uuid, gNr, bNr, sNr, kommuneNr = "1103"] =
+      locationId.split("|");
 
     let calendarUrl: string;
     if (variant === "sandnes") {
       calendarUrl = `https://www.hentavfall.no/rogaland/sandnes/tommekalender/show?id=${encodeURIComponent(uuid ?? "")}&municipality=${encodeURIComponent("Sandnes kommune 2020")}&gnumber=${gNr}&bnumber=${bNr}&snumber=${sNr}`;
     } else {
-      calendarUrl = `https://www.stavanger.kommune.no/renovasjon-og-miljo/tommekalender/finn-kalender/show?ids=${encodeURIComponent(uuid ?? "")}&municipality=Stavanger&gnumber=${gNr}&bnumber=${bNr}&snumber=${sNr}`;
+      calendarUrl = `https://www.stavanger.kommune.no/renovasjon-og-miljo/tommekalender/finn-kalender/show?id=${encodeURIComponent(uuid ?? "")}&municipality=${kommuneNr}&gnumber=${gNr}&bnumber=${bNr}&snumber=${sNr}`;
     }
 
     const res = await fetch(calendarUrl);

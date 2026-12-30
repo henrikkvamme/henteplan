@@ -1,19 +1,12 @@
 import { normalizePickups } from "../fractions/classifier";
 import { withFallback } from "./cache";
+import { fetchYears } from "./renovasjonsportal";
 import type { AddressMatch, ProviderMeta, WasteProvider } from "./types";
 
 interface FosenSearchResult {
   id: string;
   subTitle: string;
   title: string;
-}
-
-interface FosenDisposal {
-  date: string;
-  description: string;
-  fraction: string;
-  symbolId: string;
-  type: string;
 }
 
 const meta: ProviderMeta = {
@@ -39,18 +32,15 @@ async function searchAddress(query: string): Promise<AddressMatch[]> {
 
 function getPickups(locationId: string) {
   return withFallback(`fosen:${locationId}`, async () => {
-    const year = new Date().getFullYear();
-    const url = `https://fosen.renovasjonsportal.no/api/address/${locationId}/year?calendarYear=${year}`;
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error(`Fosen calendar fetch failed: ${res.status}`);
-    }
-    const data = (await res.json()) as { disposals: FosenDisposal[] };
+    const disposals = await fetchYears(
+      `https://fosen.renovasjonsportal.no/api/address/${locationId}`,
+      "Fosen"
+    );
 
     const today = new Date().toISOString().slice(0, 10);
     const pickups = normalizePickups(
       "fosen",
-      data.disposals
+      disposals
         .filter((d) => d.date.slice(0, 10) >= today)
         .map((d) => ({
           date: d.date.slice(0, 10),
