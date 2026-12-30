@@ -1,1143 +1,1183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nb">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Henteplan — Finn din renovasjonskalender</title>
     <meta
-      name="description"
       content="Søk opp adressen din og finn hentedager for avfall. Legg til i kalenderen din med ett klikk."
+      name="description"
     >
-    <link rel="canonical" href="https://henteplan.no">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#2A7C6F">
+    <link href="https://henteplan.no" rel="canonical">
+    <meta content="index, follow" name="robots">
+    <meta content="#2A7C6F" name="theme-color">
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Henteplan">
-    <meta property="og:title" content="Henteplan — Finn din renovasjonskalender">
-    <meta property="og:description" content="Søk opp adressen din og finn hentedager for avfall. Legg til i kalenderen din med ett klikk.">
-    <meta property="og:url" content="https://henteplan.no">
-    <meta property="og:image" content="https://henteplan.no/assets/og.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Henteplan — norsk renovasjonskalender med fargerike avfallsbeholdere">
-    <meta property="og:locale" content="nb_NO">
+    <meta content="website" property="og:type">
+    <meta content="Henteplan" property="og:site_name">
+    <meta
+      content="Henteplan — Finn din renovasjonskalender"
+      property="og:title"
+    >
+    <meta
+      content="Søk opp adressen din og finn hentedager for avfall. Legg til i kalenderen din med ett klikk."
+      property="og:description"
+    >
+    <meta content="https://henteplan.no" property="og:url">
+    <meta content="https://henteplan.no/assets/og.png" property="og:image">
+    <meta content="1200" property="og:image:width">
+    <meta content="630" property="og:image:height">
+    <meta
+      content="Henteplan — norsk renovasjonskalender med fargerike avfallsbeholdere"
+      property="og:image:alt"
+    >
+    <meta content="nb_NO" property="og:locale">
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Henteplan — Finn din renovasjonskalender">
-    <meta name="twitter:description" content="Søk opp adressen din og finn hentedager for avfall. Legg til i kalenderen din med ett klikk.">
-    <meta name="twitter:image" content="https://henteplan.no/assets/og.png">
-    <meta name="twitter:image:alt" content="Henteplan — norsk renovasjonskalender med fargerike avfallsbeholdere">
+    <meta content="summary_large_image" name="twitter:card">
+    <meta
+      content="Henteplan — Finn din renovasjonskalender"
+      name="twitter:title"
+    >
+    <meta
+      content="Søk opp adressen din og finn hentedager for avfall. Legg til i kalenderen din med ett klikk."
+      name="twitter:description"
+    >
+    <meta content="https://henteplan.no/assets/og.png" name="twitter:image">
+    <meta
+      content="Henteplan — norsk renovasjonskalender med fargerike avfallsbeholdere"
+      name="twitter:image:alt"
+    >
 
     <!-- Favicons -->
-    <link rel="icon" href="/assets/favicon.ico" sizes="32x32">
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link href="/assets/favicon.ico" rel="icon" sizes="32x32">
+    <link href="/assets/favicon.svg" rel="icon" type="image/svg+xml">
+    <link href="/assets/apple-touch-icon.png" rel="apple-touch-icon">
+    <link href="/manifest.webmanifest" rel="manifest">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+      as="font"
+      crossorigin
+      href="/assets/fraunces.woff2"
+      rel="preload"
+      type="font/woff2"
+    >
     <style>
-    *,
-    *::before,
-    *::after {
+    @font-face {
+      font-family: Fraunces;
+      src: url(/assets/fraunces.woff2);
+      font-weight: 400 600;
+      font-display: swap;
+    }
+    * {
       box-sizing: border-box;
-      padding: 0;
       margin: 0;
     }
-
+    [hidden] {
+      display: none !important;
+    }
     :root {
-      color-scheme: light;
-      --bg: #FAF7F2;
-      --bg-card: #FFFFFF;
-      --text: #2C2C2C;
-      --text-muted: #6B6560;
-      --border: #E8E2D8;
-      --primary: #2A7C6F;
-      --primary-hover: #1A5C52;
-      --secondary: #C4704B;
-      --accent: #E6B35A;
-      --radius: 16px;
-      --shadow: 0 2px 8px rgba(44, 44, 44, 0.06), 0 1px 3px rgba(44, 44, 44, 0.04);
-      --shadow-lg: 0 8px 24px rgba(44, 44, 44, 0.1), 0 2px 8px rgba(44, 44, 44, 0.06);
-      --font-heading: 'Fraunces', Georgia, serif;
-      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ink: #112f32;
+      --accent: #086158;
+      --sky: #a5c7c7;
+      --body: 16px;
+      --medium: clamp(19px, 1.55vw, 24px);
+      --large: clamp(36px, 5.25vw, 90px);
     }
-
     body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100dvh;
-      font-family: var(--font-body);
-      color: var(--text);
-      background: var(--bg);
-      -webkit-font-smoothing: antialiased;
+      font:
+        400 var(--body) / 1.4 system-ui,
+        sans-serif;
+      color: var(--ink);
+      background: #faf6ed;
     }
-
-    main {
-      width: 100%;
-      max-width: 640px;
-      padding: 0 24px 120px;
-    }
-
-    /* Hero */
-
-    .hero {
-      text-align: center;
-      padding-top: 48px;
-      padding-bottom: 8px;
-      animation: fadeInUp 0.6s ease-out both;
-    }
-
-    .hero-illustration {
-      margin-bottom: 24px;
-      line-height: 0;
-    }
-
-    .hero-img {
-      width: 100%;
-      max-width: 540px;
-      height: auto;
-      border-radius: var(--radius);
-      animation: gentleWobble 6s ease-in-out infinite;
-    }
-
-    h1 {
-      font-family: var(--font-heading);
-      font-size: 36px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .tagline {
-      margin-top: 6px;
-      font-size: 16px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    /* Search */
-
-    .search-wrap {
-      position: relative;
-      z-index: 10;
-      margin-top: 28px;
-      animation: fadeInUp 0.6s ease-out 0.15s both;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 16px 20px;
-      font-family: var(--font-body);
-      font-size: 16px;
-      color: var(--text);
-      outline: none;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(42, 124, 111, 0.12);
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    /* Dropdown */
-
-    .results-dropdown {
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
-      left: 0;
-      z-index: 10;
-      display: none;
-      max-height: 300px;
-      overflow-y: auto;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .results-dropdown.visible {
-      display: block;
-    }
-
-    .result-item {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      padding: 14px 20px;
-      font-size: 14px;
-      cursor: pointer;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.15s ease;
-    }
-
-    .result-item:last-child {
-      border-bottom: none;
-    }
-    .result-item:hover {
-      background: rgba(42, 124, 111, 0.06);
-    }
-
-    .result-badge {
-      padding: 2px 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      background: var(--bg);
-      border-radius: 4px;
-    }
-
-    /* Schedule */
-
-    .schedule {
-      display: none;
-      margin-top: 36px;
-    }
-
-    .schedule.visible {
-      display: block;
-      animation: fadeInUp 0.3s ease-out both;
-    }
-
-    .schedule-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .schedule-title {
-      font-family: var(--font-heading);
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .schedule-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .schedule-compat {
-      width: 100%;
-      margin: 8px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-      text-align: right;
-    }
-
-    /* Buttons */
-
-    .btn {
-      display: inline-flex;
-      gap: 6px;
-      align-items: center;
-      padding: 10px 16px;
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      text-decoration: none;
-      cursor: pointer;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      transition:
-        background 0.15s ease,
-        border-color 0.15s ease,
-        transform 0.15s ease,
-        box-shadow 0.15s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--text-muted);
-      transform: translateY(-1px);
-      box-shadow: var(--shadow);
-    }
-
-    .btn:active {
-      transform: translateY(0);
-    }
-
-    .btn-primary {
-      color: #fff;
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(42, 124, 111, 0.25);
-    }
-
-    /* Pickup list */
-
-    .pickup-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .pickup-item {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      padding: 16px 20px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      opacity: 0;
-      animation: cardEntry 0.4s ease-out forwards;
-      transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-    }
-
-    .entrance {
-      width: 100%;
+    button,
+    input,
+    a {
       font: inherit;
       color: inherit;
-      text-align: left;
+    }
+    button,
+    a {
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0;
+      text-decoration: none;
       cursor: pointer;
+      background: none;
+      border: 0;
     }
-
-    .pickup-item:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
+    a:hover,
+    button:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
-
-    .pickup-dot {
-      flex-shrink: 0;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
     }
-
-    .pickup-fraction {
-      flex: 1;
-      font-size: 15px;
-      font-weight: 500;
+    svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-
-    .pickup-date {
-      font-size: 13px;
-      color: var(--text-muted);
-      white-space: nowrap;
+    main {
+      --street: min(100svh, 62vw);
+      --car: min(29vw, 47svh, 540px);
+      position: relative;
+      min-height: 100svh;
+      padding: 0 5vw 0;
+      overflow: clip;
+      background: var(--sky);
+      isolation: isolate;
     }
-
-    /* Empty state */
-
-    .empty-state {
-      padding: 48px 24px;
-      font-size: 15px;
-      color: var(--text-muted);
+    .scene {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: -1;
+      height: var(--street);
+    }
+    picture img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      mask-image: linear-gradient(transparent, #000 17%);
+    }
+    header,
+    footer,
+    .actions,
+    .later li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      height: clamp(76px, 10svh, 115px);
+    }
+    .brand,
+    h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.05em;
+    }
+    .brand {
+      gap: 7px;
+      font-size: var(--medium);
+    }
+    .brand svg {
+      width: 1.25em;
+      height: 1.25em;
+    }
+    #agent {
+      padding: 0 17px;
+      background: #fff2;
+      border: 1px solid #16373548;
+      border-radius: 99px;
+    }
+    #agent:hover {
+      text-decoration: none;
+      background: #ffffff55;
+    }
+    .copied .copy,
+    .check {
+      display: none;
+    }
+    .copied .check {
+      display: block;
+      animation: open 0.18s ease-out;
+    }
+    .content {
+      padding-top: clamp(16px, 3svh, 56px);
+      padding-bottom: calc(var(--street) * 0.43);
       text-align: center;
     }
-
-    .empty-state-img {
-      display: block;
-      width: 180px;
-      height: 180px;
-      margin: 0 auto 20px;
-      object-fit: contain;
-      border-radius: var(--radius);
+    h1 {
+      font-size: var(--large);
+      line-height: 1.08;
+      text-wrap: balance;
     }
-
-    /* Skeleton loading */
-
-    .skeleton-item {
+    .search,
+    .answer {
+      width: min(100%, 620px);
+      margin-inline: auto;
+    }
+    .search {
+      position: relative;
+      margin-top: clamp(20px, 3svh, 36px);
+    }
+    .field {
       display: flex;
       gap: 14px;
       align-items: center;
-      padding: 16px 20px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
+      padding: 9px 10px 9px 24px;
+      background: white;
+      border-radius: 21px;
+      box-shadow:
+        0 10px 30px #2449481a,
+        0 2px 4px #16373516;
     }
-
-    .skeleton-dot {
-      flex-shrink: 0;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--border);
-      animation: shimmer 1.5s ease-in-out infinite;
+    .field:focus-within {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
     }
-
-    .skeleton-bar {
-      height: 14px;
-      border-radius: 6px;
-      background: var(--border);
-      animation: shimmer 1.5s ease-in-out infinite;
+    .field > svg {
+      width: 23px;
+      height: 23px;
+      color: var(--accent);
     }
-
-    .skeleton-bar--long { width: 55%; }
-    .skeleton-bar--short { width: 80px; margin-left: auto; }
-
-    /* Toast */
-
-    .toast {
-      position: fixed;
-      bottom: 28px;
-      left: 50%;
-      z-index: 50;
-      padding: 12px 24px;
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 500;
-      color: #fff;
-      background: var(--text);
-      border-radius: 10px;
-      box-shadow: var(--shadow-lg);
-      opacity: 0;
-      transform: translateX(-50%) translateY(20px);
-      transition:
-        transform 0.3s ease,
-        opacity 0.3s ease;
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      font-size: var(--medium);
+      outline: none !important;
+      border: 0;
     }
-
-    .toast.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    input::placeholder {
+      color: #536767;
     }
-
-    /* Footer */
-
-    footer {
-      padding: 32px 24px;
-      margin-top: auto;
-      font-size: 13px;
-      color: var(--text-muted);
-      text-align: center;
-      border-top: 1px solid var(--border);
+    #submit {
+      flex: none;
+      width: 52px;
+      height: 52px;
+      color: white;
+      background: var(--accent);
+      border-radius: 14px;
     }
-
-    footer a {
-      color: var(--primary);
-      text-decoration: none;
-      transition: color 0.15s ease;
+    #submit svg {
+      width: 24px;
+      height: 24px;
+      transition: transform 0.18s;
     }
-
-    footer a:hover {
-      color: var(--primary-hover);
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    #submit:hover svg {
+      transform: translateX(3px);
     }
-
-    /* OpenClaw banner */
-
-    .openclaw-banner {
-      margin-top: 48px;
-      padding: 28px 24px;
-      text-align: center;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      animation: fadeInUp 0.6s ease-out 0.3s both;
+    #submit.clear svg {
+      transform: rotate(45deg);
     }
-
-    .openclaw-banner-title {
-      font-family: var(--font-heading);
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .openclaw-banner-desc {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 16px;
-    }
-
-    .openclaw-install {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      max-width: 420px;
-      margin: 0 auto 14px;
-      background: #1A1916;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .openclaw-install code {
-      flex: 1;
-      padding: 12px 16px;
-      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-      font-size: 13px;
-      color: #F0EBE3;
-      text-align: left;
-      white-space: nowrap;
-      overflow-x: auto;
-    }
-
-    .openclaw-install-copy {
-      flex-shrink: 0;
-      padding: 12px 14px;
-      color: #9C9589;
-      cursor: pointer;
-      background: none;
-      border: none;
-      border-left: 1px solid #3A3632;
-      transition: color 0.15s ease;
-    }
-
-    .openclaw-install-copy:hover {
-      color: #F0EBE3;
-    }
-
-    .openclaw-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 13px;
-      color: var(--primary);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-
-    .openclaw-link:hover {
-      color: var(--primary-hover);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* Spinner */
-
-    .spinner {
+    #popup {
       position: absolute;
-      top: 50%;
-      right: 16px;
-      display: none;
-      width: 20px;
-      height: 20px;
-      border: 2px solid var(--border);
-      border-top-color: var(--primary);
+      inset: calc(100% + 10px) 0 auto;
+      z-index: 1;
+      padding: 8px;
+      text-align: left;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px #16373524;
+      animation: open 0.16s ease-out;
+    }
+    #results {
+      max-height: min(42svh, 360px);
+      padding: 0;
+      overflow: auto;
+      list-style: none;
+    }
+    #hint {
+      padding: 10px 14px;
+    }
+    [role="option"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      padding: 12px 14px;
+      cursor: pointer;
+      border-radius: 11px;
+    }
+    [role="option"] span {
+      color: #465e60;
+    }
+    [aria-selected="true"],
+    [role="option"]:hover {
+      background: #e2f1ed;
+    }
+    #message,
+    .answer {
+      margin: 14px auto 0;
+    }
+    #next {
+      font-size: var(--medium);
+      font-weight: 600;
+      text-wrap: balance;
+    }
+    .later {
+      padding: 0;
+      margin-top: 10px;
+    }
+    .later li {
+      gap: 16px;
+      padding: 9px 0;
+      text-align: right;
+      border-top: 1px solid #112f3233;
+    }
+    time {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .actions {
+      gap: 30px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .later span {
+      text-wrap: balance;
+    }
+    #subscribe span {
+      position: relative;
+    }
+    #subscribe.copied span {
+      color: transparent;
+    }
+    #subscribe.copied span::after {
+      position: absolute;
+      inset: 0;
+      color: var(--ink);
+      content: "Lenke kopiert";
+    }
+    .actions button {
+      font-weight: 600;
+    }
+    footer {
+      flex-wrap: wrap;
+      gap: 22px;
+      justify-content: center;
+      padding: 12px 5vw;
+    }
+    .answer {
+      overflow-wrap: anywhere;
+    }
+    .scene::before {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      content: "";
+      background: radial-gradient(
+        ellipse 42% 12% at 50% 54%,
+        #f7efd9 12%,
+        transparent 85%
+      );
+      opacity: 0;
+    }
+    @media (min-aspect-ratio: 5 / 4) and (max-height: 850px) {
+      main:has(.answer:not([hidden])) .scene::before {
+        opacity: 1;
+      }
+    }
+    .sr {
+      position: absolute;
+      max-width: 80vw;
+      pointer-events: none;
+      clip-path: inset(50%);
+    }
+    .truck {
+      position: absolute;
+      right: 47%;
+      bottom: 1%;
+      width: var(--car);
+      aspect-ratio: 1184 / 569;
+      background: url(/assets/truck.webp) center / 100% no-repeat;
+      transform-origin: 75% 82%;
+      animation:
+        drive 1.65s cubic-bezier(0.27, 0.58, 0.35, 1) both,
+        settle 0.35s 1.56s ease-out;
+    }
+    .wheel {
+      position: absolute;
+      top: 67.1%;
+      left: 25%;
+      width: 13.6%;
+      aspect-ratio: 1;
+      background: url(/assets/truck.webp) 28.95% 94.2% / 735.3% auto;
       border-radius: 50%;
-      transform: translateY(-50%);
-      animation: spin 0.6s linear infinite;
+      animation: roll 1.65s cubic-bezier(0.27, 0.58, 0.35, 1) both;
     }
-
-    .spinner.visible {
-      display: block;
+    .wheel + .wheel {
+      left: 72.6%;
+      background-position-x: 84%;
     }
-
-    /* Keyframes */
-
-    @keyframes spin {
-      to {
-        transform: translateY(-50%) rotate(360deg);
-      }
+    .bins {
+      position: absolute;
+      bottom: 7.8%;
+      left: 56%;
+      display: flex;
+      gap: calc(var(--car) * 0.015);
+      width: max-content;
+      max-width: 35%;
     }
-
-    @keyframes fadeInUp {
+    .bin {
+      width: calc(var(--car) * 0.135);
+      min-width: 0;
+      aspect-ratio: 111 / 174;
+      background: url(/assets/bins.webp) var(--x) 54% / 566% auto no-repeat;
+      animation: open 0.25s ease-out;
+    }
+    .truck:before,
+    .bin:before {
+      position: absolute;
+      inset: 92% 3% 3%;
+      z-index: -1;
+      content: "";
+      background: #172c35;
+      border-radius: 50%;
+      opacity: 0.3;
+      filter: blur(3px);
+    }
+    .bin {
+      position: relative;
+    }
+    @keyframes open {
       from {
         opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
+        transform: translateY(-5px);
       }
     }
-
-    @keyframes cardEntry {
+    @keyframes drive {
       from {
-        opacity: 0;
-        transform: translateY(12px);
+        translate: -62vw 0;
       }
       to {
-        opacity: 1;
-        transform: translateY(0);
+        translate: 0 0;
       }
     }
-
-    @keyframes gentleWobble {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(0.5deg); }
-      75% { transform: rotate(-0.5deg); }
-    }
-
-    @keyframes shimmer {
-      0%, 100% { opacity: 0.4; }
-      50% { opacity: 0.8; }
-    }
-
-    /* Accessibility */
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    @keyframes roll {
+      from {
+        transform: rotate(var(--turn));
       }
-
-      .hero-img {
-        animation: none !important;
-      }
-
-      .pickup-item {
-        opacity: 1 !important;
-        animation: none !important;
+      to {
+        transform: rotate(0);
       }
     }
-
-    /* Mobile */
-
-    @media (max-width: 480px) {
+    @keyframes settle {
+      40% {
+        transform: rotate(0.7deg) translateY(1px);
+      }
+    }
+    @media (min-aspect-ratio: 2 / 3) and (max-aspect-ratio: 5 / 4) {
       main {
-        padding: 0 16px 100px;
+        --street: min(80svh, 90vw);
+        --car: 38vw;
       }
-
-      .hero {
-        padding-top: 32px;
+      .content {
+        padding-top: 7svh;
       }
-
+      :root {
+        --large: 6.4vw;
+      }
+    }
+    @media (max-aspect-ratio: 2 / 3) {
+      main {
+        --street: min(100svh, 178vw);
+        --car: min(56vw, 425px);
+      }
+      .truck {
+        right: 39%;
+        bottom: 2%;
+      }
+      .bins {
+        bottom: 9.5%;
+        left: 64%;
+      }
+      .content {
+        padding-top: 10svh;
+        padding-bottom: calc(var(--street) * 0.395);
+      }
+      :root {
+        --large: clamp(38px, 7vw, 68px);
+      }
+    }
+    @media (max-width: 650px) {
+      :root {
+        --large: clamp(36px, 10.6vw, 57px);
+      }
+      header {
+        height: 76px;
+      }
+      .brand {
+        gap: 4px;
+      }
+      #agent {
+        gap: 6px;
+        padding: 0 11px;
+      }
+      .content {
+        padding-top: 6svh;
+      }
       h1 {
-        font-size: 28px;
+        display: grid;
+        align-content: center;
+        max-width: 12ch;
+        min-height: 2.16em;
+        margin: auto;
       }
-
-      .schedule-header {
-        flex-direction: column;
-        align-items: flex-start;
+      .field {
+        gap: 10px;
+        padding: 7px 7px 7px 15px;
+        border-radius: 17px;
+      }
+      input {
+        font-size: var(--body);
+      }
+      #submit {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+      }
+      .actions {
+        gap: 18px;
+      }
+      .later li {
+        align-items: start;
+      }
+      footer {
         gap: 12px;
       }
-
-      .schedule-actions {
-        width: 100%;
+    }
+    @media (max-width: 370px) {
+      .brand svg,
+      .actions svg {
+        display: none;
       }
-
-      .schedule-actions .btn {
-        flex: 1;
-        justify-content: center;
+      #agent {
+        padding: 0 6px;
       }
-
-      .schedule-compat {
-        text-align: left;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
       }
     }
     </style>
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebApplication",
-          "name": "Henteplan",
-          "url": "https://henteplan.no",
-          "description": "Søk opp adressen din og finn hentedager for avfall. Legg til i kalenderen din med ett klikk.",
-          "applicationCategory": "UtilityApplication",
-          "inLanguage": "nb",
-          "isAccessibleForFree": true,
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "NOK"
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Henteplan",
+            "url": "https://henteplan.no",
+            "description": "Søk opp adressen din og finn hentedager for avfall. Legg til i kalenderen din med ett klikk.",
+            "applicationCategory": "UtilityApplication",
+            "inLanguage": "nb",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "NOK"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://henteplan.no/?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
           },
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://henteplan.no/?q={search_term_string}",
-            "query-input": "required name=search_term_string"
+          {
+            "@type": "WebSite",
+            "name": "Henteplan",
+            "url": "https://henteplan.no",
+            "inLanguage": "nb",
+            "description": "Norsk renovasjonskalender — finn hentedager for avfall ved din adresse."
           }
-        },
-        {
-          "@type": "WebSite",
-          "name": "Henteplan",
-          "url": "https://henteplan.no",
-          "inLanguage": "nb",
-          "description": "Norsk renovasjonskalender — finn hentedager for avfall ved din adresse."
-        }
-      ]
-    }
+        ]
+      }
     </script>
   </head>
   <body>
     <main>
-      <noscript>
-        <div style="padding:48px 24px;text-align:center;max-width:640px;margin:0 auto">
-          <h1>Henteplan</h1>
-          <p style="margin:12px 0">Finn hentedager for avfall ved din adresse. Denne tjenesten krever JavaScript.</p>
-          <p><a href="/docs">API-dokumentasjon</a> · <a href="https://github.com/henrikkvamme/henteplan">GitHub</a></p>
-        </div>
-      </noscript>
-      <header class="hero">
-        <div class="hero-illustration">
-          <img
-            src="/assets/hero.webp"
-            alt="Illustrasjon av et norsk nabolag med fargerike avfallsbeholdere"
-            class="hero-img"
+      <div aria-hidden="true" class="scene">
+        <picture>
+          <source
+            media="(max-aspect-ratio:2/3)"
+            sizes="100vw"
+            srcset="
+              /assets/street-800.webp   800w,
+              /assets/street-1440.webp 1440w
+            "
           >
+          <img
+            alt=""
+            fetchpriority="high"
+            sizes="100vw"
+            src="/assets/street-1360.webp"
+            srcset="
+              /assets/street-1360.webp 1360w,
+              /assets/street-1920.webp 1920w
+            "
+          >
+        </picture>
+        <div hidden id="pickup">
+          <div class="bins"></div>
+          <div class="truck">
+            <div class="wheel"></div>
+            <div class="wheel"></div>
+          </div>
         </div>
-        <h1>Henteplan</h1>
-        <p class="tagline">Finn hentedager for avfall ved din adresse</p>
-      </header>
-
-      <div class="search-wrap" role="search" aria-label="Adressesøk">
-        <input
-          type="text"
-          class="search-input"
-          id="search"
-          placeholder="Skriv inn adresse..."
-          autocomplete="off"
-        >
-        <div class="spinner" id="spinner"></div>
-        <div class="results-dropdown" id="results"></div>
       </div>
-
-      <section class="schedule" id="schedule" aria-label="Henteplan">
-        <div class="schedule-header">
-          <span class="schedule-title" id="schedule-title"></span>
-          <div class="schedule-actions">
-            <button
-              type="button"
-              class="btn"
-              id="btn-copy"
-              title="Kopier kalender-URL for abonnement"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect width="18" height="18" x="3" y="4" rx="2" />
-                <path d="M16 2v4" />
-                <path d="M8 2v4" />
-                <path d="M3 10h18" />
+      <header>
+        <a class="brand" href="/"
+          ><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2 11 12 2l10 9M5 9v12h14V9M10 21v-7h4v7" />
+          </svg
+          >Henteplan</a
+        >
+        <button id="agent" lang="en" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <g class="copy">
+              <rect height="13" rx="3" width="13" x="8" y="8" />
+              <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+            </g>
+            <path class="check" d="m4 12 5 5L20 6" />
+          </svg
+          >Copy agent prompt
+        </button>
+      </header>
+      <div class="content">
+        <h1>Når hentes avfallet?</h1>
+        <noscript>Slå på JavaScript for å søke etter en adresse.</noscript>
+        <search>
+          <form class="search">
+            <div class="field">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
               </svg>
-              Abonner i kalender
+              <input
+                aria-autocomplete="list"
+                aria-controls="results"
+                aria-expanded="false"
+                aria-label="Adresse"
+                autocomplete="off"
+                id="search"
+                placeholder="Skriv inn adressen din"
+                role="combobox"
+                spellcheck="false"
+              >
+              <button aria-label="Søk" id="submit" type="submit">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 12h16m-7-7 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            <div hidden id="popup">
+              <p hidden id="hint" role="status"></p>
+              <div aria-label="Adresser" id="results" role="listbox"></div>
+            </div>
+          </form>
+        </search>
+        <p hidden id="message" role="status"></p>
+        <section aria-label="Henteplan" class="answer" hidden>
+          <p id="next"></p>
+          <ul class="later"></ul>
+          <div class="actions">
+            <button
+              id="subscribe"
+              title="Kopier lenke til kalenderabonnement"
+              type="button"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <g class="copy">
+                  <rect height="16" rx="3" width="18" x="3" y="5" />
+                  <path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5" />
+                </g>
+                <path class="check" d="m4 12 5 5L20 6" />
+              </svg><span>Abonner i kalender</span>
             </button>
             <a
-              class="btn btn-primary"
-              id="btn-download"
               download="henteplan.ics"
+              href="/api/v1/schedule.ics"
+              id="download"
+              ><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+              </svg
+              >Last ned .ics</a
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" x2="12" y1="15" y2="3" />
-              </svg>
-              Last ned .ics
-            </a>
           </div>
-          <p class="schedule-compat">Fungerer med Home Assistant, Google Calendar, Apple Calendar og Outlook</p>
-        </div>
-        <div class="pickup-list" id="pickup-list"></div>
-      </section>
-
-      <div class="openclaw-banner">
-        <div class="openclaw-banner-title">Bruker du OpenClaw?</div>
-        <p class="openclaw-banner-desc">
-          Installer Henteplan-skill og få avfallspåminnelser rett i chatten din.
-        </p>
-        <div class="openclaw-install">
-          <code>clawhub install henrikkvamme/henteplan</code>
-          <button type="button" class="openclaw-install-copy" id="btn-copy-install" title="Kopier kommando">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect width="14" height="14" x="8" y="8" rx="2" />
-              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-            </svg>
-          </button>
-        </div>
-        <a href="https://clawhub.ai/henrikkvamme/henteplan" target="_blank" rel="noopener" class="openclaw-link">
-          Se på ClawHub
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-            <polyline points="15 3 21 3 21 9" />
-            <line x1="10" x2="21" y1="14" y2="3" />
-          </svg>
-        </a>
+        </section>
+        <p class="sr" id="announcement" role="status"></p>
       </div>
     </main>
-
-    <div class="toast" id="toast"></div>
-
     <footer>
-      <nav aria-label="Bunnnavigasjon">
-        <a href="/docs">API-dokumentasjon</a>
-        &nbsp;&middot;&nbsp;
-        <a href="/status">Driftsstatus</a>
-        &nbsp;&middot;&nbsp; Laget av folkene bak
-        <a href="https://sambu.no" target="_blank" rel="noopener">sambu.no</a>
-      </nav>
+      <a href="/docs">API-dokumentasjon</a
+      ><a href="https://github.com/henrikkvamme/henteplan">GitHub</a
+      ><a href="/status">Driftsstatus</a><a href="https://sambu.no">sambu.no</a>
     </footer>
-
     <script>
     "use strict";
-    const API = window.location.origin;
-    const searchInput = document.getElementById("search");
-    const resultsEl = document.getElementById("results");
-    const spinnerEl = document.getElementById("spinner");
-    const scheduleEl = document.getElementById("schedule");
-    const scheduleTitleEl = document.getElementById("schedule-title");
-    const pickupListEl = document.getElementById("pickup-list");
-    const btnCopy = document.getElementById("btn-copy");
-    const btnDownload = document.getElementById("btn-download");
-    const actionsEl = document.querySelector(".schedule-actions");
-    const toastEl = document.getElementById("toast");
+    const $ = (selector) => document.querySelector(selector);
+    const input = $("#search");
+    const popup = $("#popup");
+    const results = $("#results");
+    const title = $("h1");
+    const question = title.textContent;
+    const submit = $("#submit");
+    const unavailable =
+      "Henteplanen for denne kommunen er ikke tilgjengelig nå.";
+    let session = newSession();
+    let request,
+      timer,
+      choices = [],
+      active = -1;
+    let selected = false;
 
-    let debounceTimer = null;
-    let currentProvider = null;
-    let currentLocationId = null;
-    let sessionToken = crypto.randomUUID();
-    let abortController = null;
-
-    const EMPTY_IMG = '/assets/empty-state.webp';
-
-    document.getElementById("btn-copy-install").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText("clawhub install henrikkvamme/henteplan");
-        showToast("Kommando kopiert!");
-      } catch {
-        showToast("Kunne ikke kopiere");
+    // crypto.randomUUID needs HTTPS. Mapbox also needs a UUID on local HTTP previews.
+    function newSession() {
+      if (crypto.randomUUID) {
+        return crypto.randomUUID();
       }
-    });
-
-    function showSkeleton() {
-      // The calendar buttons belong to a shown plan.
-      actionsEl.style.visibility = "hidden";
-      pickupListEl.innerHTML = Array.from({length: 4}, (_, i) =>
-        `<div class="skeleton-item" style="animation-delay:${i * 100}ms">
-          <div class="skeleton-dot"></div>
-          <div class="skeleton-bar skeleton-bar--long"></div>
-          <div class="skeleton-bar skeleton-bar--short"></div>
-        </div>`
-      ).join('');
-      scheduleTitleEl.textContent = 'Laster...';
-      scheduleEl.classList.add('visible');
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = 64 + (bytes[6] % 16);
+      bytes[8] = 128 + (bytes[8] % 64);
+      return [
+        bytes.slice(0, 4),
+        bytes.slice(4, 6),
+        bytes.slice(6, 8),
+        bytes.slice(8, 10),
+        bytes.slice(10),
+      ]
+        .map((group) =>
+          Array.from(group, (n) => n.toString(16).padStart(2, "0")).join("")
+        )
+        .join("-");
     }
-
-    function emptyHTML(msg) {
-      return `<div class="empty-state"><img src="${EMPTY_IMG}" alt="" class="empty-state-img">${esc(msg)}</div>`;
+    function message(text = "") {
+      $("#message").textContent = text;
+      $("#message").hidden = !text;
     }
-
-    searchInput.addEventListener("input", () => {
-      clearTimeout(debounceTimer);
-      const q = searchInput.value.trim();
-      if (q.length < 3) {
-        resultsEl.classList.remove("visible");
-        spinnerEl.classList.remove("visible");
-        return;
-      }
-      spinnerEl.classList.add("visible");
-      debounceTimer = setTimeout(() => fetchSuggestions(q), 300);
-    });
-
-    searchInput.addEventListener("focus", () => {
-      if (resultsEl.children.length > 0) {
-        resultsEl.classList.add("visible");
-      }
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-wrap")) {
-        resultsEl.classList.remove("visible");
-      }
-    });
-
-    async function fetchSuggestions(q) {
-      if (abortController) {
-        abortController.abort();
-      }
-      abortController = new AbortController();
-
-      try {
-        const params = new URLSearchParams({
-          q,
-          session_token: sessionToken,
-        });
-        const res = await fetch(`${API}/api/internal/suggest?${params}`, {
-          signal: abortController.signal,
-        });
-        const data = await res.json();
-        renderSuggestions(data.suggestions || []);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          renderSuggestions([]);
-        }
-      } finally {
-        if (!abortController.signal.aborted) {
-          spinnerEl.classList.remove("visible");
-        }
-      }
+    function closeList() {
+      popup.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      active = -1;
+      results
+        .querySelector("[aria-selected=true]")
+        ?.setAttribute("aria-selected", "false");
     }
-
-    function renderSuggestions(suggestions) {
-      resultsEl.innerHTML = "";
-      if (suggestions.length === 0) {
-        resultsEl.classList.remove("visible");
-        return;
+    function highlight(index) {
+      active = (index + choices.length) % choices.length;
+      for (const el of results.children) {
+        el.setAttribute("aria-selected", el.id === `option-${active}`);
       }
-      for (const s of suggestions) {
-        const div = document.createElement("div");
-        div.className = "result-item";
-        div.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-            style="flex-shrink:0;color:var(--text-muted)">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-          <span style="display:flex;flex-direction:column;gap:1px;min-width:0">
-            <span style="font-weight:500">${esc(s.name)}</span>
-            <span style="font-size:12px;color:var(--text-muted)">${esc(s.place_formatted || "")}</span>
-          </span>`;
-        div.addEventListener("click", () => selectSuggestion(s));
-        resultsEl.appendChild(div);
-      }
-      resultsEl.classList.add("visible");
+      const current = results.children[active];
+      input.setAttribute("aria-activedescendant", current.id);
+      current.scrollIntoView({ block: "nearest" });
     }
-
-    async function selectSuggestion(suggestion) {
-      resultsEl.classList.remove("visible");
-      searchInput.value = suggestion.name;
-      spinnerEl.classList.add("visible");
-      scheduleEl.classList.remove("visible");
-
-      showSkeleton();
-
-      try {
-        const params = new URLSearchParams({ session_token: sessionToken });
-        const retrieveRes = await fetch(
-          `${API}/api/internal/retrieve/${suggestion.mapbox_id}?${params}`
+    function openList() {
+      popup.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+    function list(items, hint = "") {
+      closeList();
+      choices = items;
+      $("#hint").textContent = hint;
+      $("#hint").hidden = !hint;
+      results.setAttribute("aria-label", hint || "Adresser");
+      results.replaceChildren(
+        ...items.map(({ label, place, choose }, i) => {
+          const li = document.createElement("div");
+          li.id = `option-${i}`;
+          li.setAttribute("role", "option");
+          li.setAttribute("aria-selected", "false");
+          li.textContent = label;
+          if (place) {
+            const span = document.createElement("span");
+            span.textContent = place;
+            li.append(span);
+          }
+          li.onclick = choose;
+          return li;
+        })
+      );
+      if (document.activeElement === input) {
+        openList();
+      }
+      $("#announcement").textContent = hint || `${items.length} adresser`;
+    }
+    function reset(address = "") {
+      clearTimeout(timer);
+      request?.abort();
+      request = new AbortController();
+      choices = [];
+      closeList();
+      message();
+      title.textContent = question;
+      $("#pickup").hidden = true;
+      $(".answer").hidden = true;
+      selected = !!address;
+      $("#subscribe").classList.remove("copied");
+      submit.classList.toggle("clear", selected);
+      submit.setAttribute("aria-label", selected ? "Tøm adresse" : "Søk");
+      submit
+        .querySelector("path")
+        .setAttribute(
+          "d",
+          selected ? "M4 12h16M12 4v16" : "M4 12h16m-7-7 7 7-7 7"
         );
-        const retrieveData = await retrieveRes.json();
-        const feature = (retrieveData.features || [])[0];
-
-        sessionToken = crypto.randomUUID();
-
-        if (!feature) {
-          showToast("Kunne ikke hente adressedetaljer");
-          spinnerEl.classList.remove("visible");
-          scheduleEl.classList.remove("visible");
-          return;
+      if (selected) {
+        input.value = address;
+        input.setSelectionRange(0, 0);
+        input.scrollLeft = 0;
+      }
+      return request.signal;
+    }
+    async function get(path, params, signal) {
+      const res = await fetch(`/api/${path}?${new URLSearchParams(params)}`, {
+        signal,
+      });
+      if (!res.ok) {
+        throw new Error(path);
+      }
+      const data = await res.json();
+      signal.throwIfAborted();
+      return data;
+    }
+    const explicitEntrance = /\d\s*[a-z](?:$|,)/i;
+    const typedNumber = /\d+/;
+    const houseNumber = /\d+$/;
+    const entranceSuffix = /(\d)\s*[a-z]$/i;
+    const countrySuffix = /, Norge$/;
+    function typing(delay = 275) {
+      const signal = reset();
+      const q = input.value.trim();
+      if (q.length < 3) {
+        if (!delay) {
+          message("Skriv minst tre tegn.");
         }
-
-        const postalCode = feature.properties?.context?.postcode?.name || "";
-        const city = feature.properties?.context?.place?.name || "";
-        const addressName = suggestion.name;
-
-        searchInput.value =
-          postalCode && city
-            ? `${addressName}, ${postalCode} ${city}`
-            : addressName;
-
-        const detectParams = new URLSearchParams();
+        return;
+      }
+      timer = setTimeout(async () => {
+        message("Søker …");
+        try {
+          const { suggestions } = await get(
+            "internal/suggest",
+            { q, session_token: session },
+            signal
+          );
+          message();
+          if (!suggestions.length) {
+            return message("Ingen treff. Prøv med gatenavn og husnummer.");
+          }
+          const items = suggestions.map((s) => ({
+            choose: () => select(s, s.name),
+            label: s.name,
+            place: s.place_formatted?.replace(countrySuffix, ""),
+          }));
+          // Mapbox may return only lettered entrances for a building.
+          const [first] = suggestions;
+          const building = first.name.replace(entranceSuffix, "$1");
+          if (
+            building !== first.name &&
+            q.match(typedNumber)?.[0] === building.match(houseNumber)[0] &&
+            !explicitEntrance.test(q) &&
+            suggestions
+              .slice(1)
+              .some(
+                (s) =>
+                  s.place_formatted === first.place_formatted &&
+                  s.name.replace(entranceSuffix, "$1") === building
+              )
+          ) {
+            items.unshift({
+              choose: () => select(first, building),
+              label: building,
+              place: items[0].place,
+            });
+          }
+          list(items);
+        } catch {
+          if (!signal.aborted) {
+            message("Adressesøket er utilgjengelig. Prøv igjen senere.");
+          }
+        }
+      }, delay);
+    }
+    input.oninput = () => typing();
+    input.onfocus = () => {
+      if (choices.length) {
+        openList();
+      }
+    };
+    input.onclick = () => {
+      if (choices.length) {
+        openList();
+      }
+    };
+    input.onblur = closeList;
+    popup.onmousedown = (e) => e.preventDefault();
+    input.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        closeList();
+        if (!selected) {
+          clearTimeout(timer);
+          request?.abort();
+          message();
+        }
+        return;
+      }
+      if (e.key === "Enter" && selected && popup.hidden) {
+        e.preventDefault();
+        if (choices.length) {
+          openList();
+        }
+        return;
+      }
+      if (e.key === "Enter" && !popup.hidden && choices.length) {
+        e.preventDefault();
+        choices[Math.max(0, active)].choose();
+        return;
+      }
+      if (!choices.length) {
+        return;
+      }
+      let direction = 0;
+      if (e.key === "ArrowDown" || (e.ctrlKey && ["j", "n"].includes(e.key))) {
+        direction = 1;
+      }
+      if (e.key === "ArrowUp" || (e.ctrlKey && ["k", "p"].includes(e.key))) {
+        direction = -1;
+      }
+      if (direction) {
+        e.preventDefault();
+        openList();
+        highlight(
+          active < 0 && direction < 0 ? choices.length - 1 : active + direction
+        );
+      }
+    };
+    $(".search").onsubmit = (e) => {
+      e.preventDefault();
+      if (!popup.hidden && choices.length && !selected) {
+        return choices[Math.max(0, active)].choose();
+      }
+      input.focus();
+      if (selected) {
+        input.value = "";
+        reset();
+      } else {
+        typing(0);
+      }
+    };
+    submit.onmousedown = (e) => e.preventDefault();
+    async function select(s, name) {
+      const signal = reset(name);
+      message("Henter planen …");
+      const token = session;
+      session = newSession();
+      let provider;
+      try {
+        const { features } = await get(
+          `internal/retrieve/${encodeURIComponent(s.mapbox_id)}`,
+          { session_token: token },
+          signal
+        );
+        const context = features[0]?.properties?.context;
+        const postalCode = context?.postcode?.name;
+        const city = context?.place?.name;
+        if (!(postalCode || city)) {
+          return message("Fant ikke poststedet. Prøv en annen adresse.");
+        }
+        input.value = [
+          name,
+          innerWidth < 650
+            ? city
+            : [postalCode, city].filter(Boolean).join(" "),
+        ]
+          .filter(Boolean)
+          .join(", ");
+        input.setSelectionRange(0, 0);
+        const where = {};
         if (postalCode) {
-          detectParams.set("postalCode", postalCode);
+          where.postalCode = postalCode;
         }
         if (city) {
-          detectParams.set("city", city);
+          where.city = city;
         }
-
-        const detectRes = await fetch(`${API}/api/v1/detect?${detectParams}`);
-        const detectData = await detectRes.json();
-        const provider = detectData.provider;
-
+        ({ provider } = await get("v1/detect", where, signal));
         if (!provider) {
-          showMessage("Fant ingen renovasjonstjeneste for dette området.");
-          return;
+          return message("Fant ingen renovasjonstjeneste for denne adressen.");
         }
-
-        const houses = await fetch(
-          `${API}/api/internal/houses?${new URLSearchParams({ provider: provider.id, q: addressName, postalCode, city })}`
+        const { results: houses } = await get(
+          "internal/houses",
+          { provider: provider.id, q: name, ...where },
+          signal
         );
-        if (!houses.ok) {
-          throw new Error("Address search failed");
+        if (!houses.length) {
+          return message("Fant ingen henteplan for denne adressen.");
         }
-        const { results } = await houses.json();
-
-        if (results.length === 0) {
-          showMessage(`${provider.name} har ingen henteplan for denne adressen.`);
-          return;
+        if (houses.length === 1) {
+          return schedule(provider.id, houses[0].locationId, input.value);
         }
-        if (results.length > 1) {
-          showEntrances(provider.id, results);
-          return;
-        }
-        await showPickups(provider.id, results[0].locationId);
+        message();
+        input.focus({ preventScroll: true });
+        list(
+          houses.map((h) => ({
+            choose: () => schedule(provider.id, h.locationId, h.label),
+            label: h.label,
+          })),
+          "Velg oppgang"
+        );
       } catch {
-        showMessage("Kunne ikke hente data. Prøv igjen.");
-      } finally {
-        spinnerEl.classList.remove("visible");
-      }
-    }
-
-    function showMessage(text) {
-      scheduleTitleEl.textContent = "Henteplan";
-      pickupListEl.innerHTML = emptyHTML(text);
-      scheduleEl.classList.add("visible");
-    }
-
-    function showEntrances(providerId, results) {
-      scheduleTitleEl.textContent = "Velg oppgang";
-      pickupListEl.innerHTML = "";
-      for (const result of results) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "pickup-item entrance";
-        button.textContent = result.label;
-        button.addEventListener("click", async () => {
-          searchInput.value = result.label;
-          showSkeleton();
-          try {
-            await showPickups(providerId, result.locationId);
-          } catch {
-            showMessage("Kunne ikke hente data. Prøv igjen.");
-          }
-        });
-        pickupListEl.appendChild(button);
-      }
-      scheduleEl.classList.add("visible");
-    }
-
-    async function showPickups(providerId, locationId) {
-      currentProvider = providerId;
-      currentLocationId = locationId;
-      const params = new URLSearchParams({ provider: providerId, locationId });
-      btnDownload.href = `${API}/api/v1/schedule.ics?${params}`;
-
-      const res = await fetch(`${API}/api/v1/schedule?${params}`);
-      if (!res.ok) {
-        throw new Error("Schedule failed");
-      }
-      renderSchedule((await res.json()).pickups);
-      actionsEl.style.visibility = "visible";
-    }
-
-    function renderSchedule(pickups) {
-      scheduleTitleEl.textContent = "Henteplan";
-      pickupListEl.innerHTML = "";
-
-      if (pickups.length === 0) {
-        pickupListEl.innerHTML = emptyHTML("Renovasjonstjenesten har ingen hentedager ute for denne adressen nå.");
-        scheduleEl.classList.add("visible");
-        return;
-      }
-
-      const seen = new Map();
-      for (const p of pickups) {
-        if (!seen.has(p.fraction)) {
-          seen.set(p.fraction, p);
+        if (!signal.aborted) {
+          message(
+            provider
+              ? unavailable
+              : "Kunne ikke hente adressen. Prøv igjen senere."
+          );
         }
       }
-
-      const upcoming = [...seen.values()].sort((a, b) =>
-        a.date.localeCompare(b.date)
-      );
-
-      let cardIndex = 0;
-      for (const p of upcoming) {
-        const div = document.createElement("div");
-        div.className = "pickup-item";
-        div.style.animationDelay = `${cardIndex * 80}ms`;
-        div.innerHTML = `
-          <span class="pickup-dot" style="background:${esc(p.color)}"></span>
-          <span class="pickup-fraction">${esc(p.fraction)}</span>
-          <span class="pickup-date">${formatDate(p.date)}</span>
-        `;
-        pickupListEl.appendChild(div);
-        cardIndex++;
-      }
-
-      scheduleEl.classList.add("visible");
     }
-
-    btnCopy.addEventListener("click", async () => {
-      if (!(currentProvider && currentLocationId)) {
-        return;
-      }
-      const url = `${API}/api/v1/schedule.ics?provider=${encodeURIComponent(currentProvider)}&locationId=${encodeURIComponent(currentLocationId)}`;
+    async function schedule(provider, locationId, address) {
+      const signal = reset(address);
+      input.blur();
+      message("Henter planen …");
+      const params = { locationId, provider };
       try {
-        await navigator.clipboard.writeText(url);
-        showToast("Kalender-URL kopiert — lim inn i kalenderappen din");
+        const { pickups } = await get("v1/schedule", params, signal);
+        $("#download").href =
+          `/api/v1/schedule.ics?${new URLSearchParams(params)}`;
+        render(pickups);
       } catch {
-        showToast("Kunne ikke kopiere");
+        if (!signal.aborted) {
+          message(unavailable);
+        }
       }
-    });
-
-    function formatDate(iso) {
-      const d = new Date(`${iso}T00:00:00`);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const diff = Math.round((d - today) / 86_400_000);
-
-      if (diff === 0) {
-        return "I dag";
-      }
-      if (diff === 1) {
-        return "I morgen";
-      }
-
-      const dayNames = ["søn", "man", "tir", "ons", "tor", "fre", "lør"];
-      const monthNames = [
-        "jan",
-        "feb",
-        "mar",
-        "apr",
-        "mai",
-        "jun",
-        "jul",
-        "aug",
-        "sep",
-        "okt",
-        "nov",
-        "des",
-      ];
-      return `${dayNames[d.getDay()]} ${d.getDate()}. ${monthNames[d.getMonth()]}`;
     }
-
-    function esc(s) {
-      const d = document.createElement("div");
-      d.textContent = s;
-      return d.innerHTML;
+    function date(iso, long) {
+      const text = new Date(`${iso}T12:00:00`).toLocaleDateString("nb-NO", {
+        day: "numeric",
+        month: long ? "long" : "short",
+        weekday: long ? "long" : "short",
+      });
+      return text[0].toUpperCase() + text.slice(1);
     }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("visible");
-      setTimeout(() => toastEl.classList.remove("visible"), 2000);
+    function render(pickups) {
+      message();
+      $(".answer").hidden = false;
+      const later = $(".later");
+      later.replaceChildren();
+      $("#next").textContent = "";
+      if (!pickups.length) {
+        return message(
+          "Ingen hentedager er publisert for denne adressen ennå."
+        );
+      }
+      // Keep the next date for each fraction, including everything collected on those days.
+      const days = new Map();
+      for (const p of pickups.sort((a, b) => a.date.localeCompare(b.date))) {
+        if (!days.has(p.date)) {
+          days.set(p.date, new Map());
+        }
+        days.get(p.date).set(p.fraction, p.category);
+      }
+      const seen = new Set();
+      for (const [iso, types] of days) {
+        const names = [...types.keys()];
+        if (names.every((n) => seen.has(n))) {
+          continue;
+        }
+        if (seen.size === 0) {
+          title.textContent = date(iso, true);
+          $("#next").textContent =
+            names.length > 2
+              ? new Intl.ListFormat("nb-NO").format(names)
+              : names.join(" · ");
+          $("#announcement").textContent =
+            `${title.textContent}: ${$("#next").textContent}`;
+          showTruck([...types.values()]);
+        } else {
+          const row = document.createElement("li");
+          const time = document.createElement("time");
+          time.dateTime = iso;
+          time.textContent = date(iso, false);
+          const text = document.createElement("span");
+          text.textContent = names.join(", ");
+          row.append(time, text);
+          later.append(row);
+        }
+        for (const n of names) {
+          seen.add(n);
+        }
+      }
+    }
+    function showTruck(categories) {
+      const offsets = {
+        food: 2.7,
+        garden: 2.7,
+        glass_metal: 97.2,
+        paper: 50,
+        plastic: 73.6,
+        residual: 26.3,
+      };
+      $(".bins").replaceChildren(
+        ...categories.map((category) => {
+          const bin = document.createElement("div");
+          bin.className = "bin";
+          bin.style.setProperty("--x", `${offsets[category] ?? 26.3}%`);
+          return bin;
+        })
+      );
+      $("#pickup").hidden = false;
+      const radius = $(".wheel").offsetWidth / 2;
+      $(".truck").style.setProperty(
+        "--turn",
+        `${(-innerWidth * 0.62) / radius}rad`
+      );
+    }
+    async function copy(button, text, feedback) {
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement("textarea");
+          area.style.cssText = "position:fixed;opacity:0";
+          area.value = text;
+          document.body.append(area);
+          area.select();
+          const ok = document.execCommand("copy");
+          area.remove();
+          button.focus({ preventScroll: true });
+          if (!ok) {
+            throw new Error("Copy failed");
+          }
+        }
+        button.classList.add("copied");
+        $("#announcement").textContent = feedback;
+        clearTimeout(button.timeout);
+        button.timeout = setTimeout(
+          () => button.classList.remove("copied"),
+          2200
+        );
+      } catch {
+        // biome-ignore lint/suspicious/noAlert: Manual copy fallback when browser clipboard access is disabled.
+        window.prompt("Kopier teksten", text);
+      }
+    }
+    $("#subscribe").onclick = () =>
+      copy(
+        $("#subscribe"),
+        $("#download").href,
+        "Lenke kopiert. Lim den inn i kalenderappen."
+      );
+    const agentPrompt =
+      "Sett opp Henteplan for meg. Spør etter gateadresse og postnummer hvis du mangler dem. Bruk GET på https://henteplan.no/api/v1 med URL-kodede verdier.\n\n1. Finn provider.id med /detect?postalCode={postnummer}. Søk med /search?provider={id}&q={gateadresse}. Be meg velge blant results[].label ved flere treff. Be om korrigering hvis leverandør eller adresse mangler.\n2. Bruk valgt provider og locationId i /schedule?provider={provider}&locationId={locationId}. Vis kommende pickups gruppert etter date, med alle avfallstyper (fraction).\n3. Spør om jeg vil abonnere eller ha varsler. For abonnement, legg til /schedule.ics?provider={provider}&locationId={locationId} med full basisadresse i kalenderen min, eller gi meg lenken og vis hvordan. For varsler, avtal tid og kanal og lag en daglig jobb i Europe/Oslo som sjekker planen og bare varsler om neste dags hentinger. Test oppsettet og si hva som gjenstår.";
+    $("#agent").onclick = () =>
+      copy($("#agent"), agentPrompt, "Instruksen er kopiert.");
+    const query = new URLSearchParams(location.search).get("q");
+    if (query) {
+      input.value = query;
+      input.focus();
+      typing(0);
     }
     </script>
   </body>
