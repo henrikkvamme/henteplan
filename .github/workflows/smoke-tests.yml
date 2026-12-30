@@ -47,7 +47,7 @@ jobs:
           HENTEPLAN_API_KEYS: ${{ secrets.HENTEPLAN_API_KEYS }}
       - name: Upload test output
         if: steps.smoke.outcome == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-output
           path: test-output.txt
