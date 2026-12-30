@@ -35,6 +35,7 @@ jobs:
               checks+="{\"providerId\":\"$provider\",\"total\":$total,\"passed\":$passed}"
             fi
           done < test-output.txt
+          checks+="]"
 
           if [ "$checks" != "[]" ]; then
             # The secret holds the same comma-separated keys as the server.

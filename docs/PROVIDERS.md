@@ -32,6 +32,7 @@ Norway has **356 municipalities**. This document tracks which are covered, which
 ### Norkart (MinRenovasjon)
 
 - **ID:** `norkart`
+- **Blocked since 2026-12-30:** Norkart answers 403 to henteplan.no: "Kall fra denne adressen er ikke tillatt. Integrasjoner må bruke egen API-nøkkel." We need our own API key. The daily smoke test skips Norkart until then.
 - **API:** REST JSON via Azure proxy at `minrenovasjonweb.api.nkprod.no/edge/proxyserver.ashx`
 - **Auth:** Static app key header `RenovasjonAppKey: AE13DEEC-804F-4615-A74E-B4FAC11F0A30` + `Kommunenr` header
 - **Endpoints:**
