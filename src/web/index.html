@@ -55,13 +55,6 @@
     <link href="/assets/apple-touch-icon.png" rel="apple-touch-icon">
     <link href="/manifest.webmanifest" rel="manifest">
 
-    <link
-      as="font"
-      crossorigin
-      href="/assets/fraunces.woff2"
-      rel="preload"
-      type="font/woff2"
-    >
     <style>
     @font-face {
       font-family: Fraunces;
@@ -559,6 +552,469 @@
         animation: none !important;
       }
     }
+    /* Shared review controls and full-bleed illustrations */
+    #version {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      z-index: 2;
+      padding: 4px;
+      font: 12px system-ui;
+      color: white;
+      background: #17191e;
+      border: 1px solid #fff4;
+      border-radius: 6px;
+    }
+    #art {
+      height: 100%;
+    }
+    .landscape {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: var(--panorama);
+      aspect-ratio: 16 / 9;
+      transform: translateX(-50%);
+    }
+    .landscape img {
+      display: block;
+      width: 100%;
+    }
+    :is(.winter, .press) main {
+      --panorama: max(100vw, min(118svh, 290vw));
+      --street: min(100svh, calc(var(--panorama) * 0.5625));
+      --car: min(25vw, 40svh, 456px);
+    }
+    :is(.winter, .press) .scene::before {
+      display: none;
+    }
+    :is(.winter, .press) .content {
+      padding-bottom: calc(var(--panorama) * 0.227);
+    }
+    :is(.winter, .press) #agent {
+      padding: 0;
+      background: none;
+      border: none;
+    }
+    :is(.winter, .press) #agent:hover {
+      text-decoration: underline;
+    }
+    :is(.winter, .press) .truck {
+      bottom: 0;
+    }
+    :is(.winter, .press) .bins {
+      bottom: calc(var(--panorama) * 0.049);
+    }
+    @media (max-width: 850px) {
+      :is(.winter, .press) main {
+        --car: min(53vw, 360px);
+      }
+      :is(.winter, .press) .truck {
+        right: 39%;
+        bottom: 1.6%;
+      }
+      :is(.winter, .press) .bins {
+        left: 63%;
+      }
+    }
+
+    /* Vinternatt */
+    @font-face {
+      font-family: Bodoni;
+      src: url(/assets/bodoni-moda.woff2);
+      font-display: swap;
+    }
+    .winter {
+      --sky: #0c1e39;
+      --ink: #fffbef;
+      --accent: #ffdb97;
+      --large: min(6.5vw, 10svh);
+    }
+    .winter body {
+      background: var(--sky);
+    }
+    .winter main {
+      background:
+        url(/assets/stars.svg) center top / max(100%, 840px) auto no-repeat,
+        linear-gradient(#09192f, #224676);
+    }
+    .winter .content {
+      padding-bottom: calc(var(--panorama) * 0.245);
+    }
+    .winter .landscape {
+      mask-image: linear-gradient(transparent, #000 55%);
+    }
+    .winter .scene:after {
+      position: absolute;
+      inset: auto 0 0;
+      height: calc(var(--panorama) * 0.5625);
+      content: "";
+      background: linear-gradient(
+        transparent,
+        #0a214353 25%,
+        #0a2143aa 42%,
+        #102d54c4 51%,
+        transparent 62%
+      );
+    }
+    /* Five strips share one transparent mask. The source crop spans
+       y=960..1400 of the 2560 × 1440 painting, including reflected light. */
+    .winter .landscape i {
+      position: absolute;
+      top: 66.6667%;
+      left: calc(var(--house) * 20%);
+      width: 20%;
+      height: 30.5556%;
+      background:
+        url(/assets/unlit.webp) calc(var(--house) * 25%) 0 / 500% 100% no-repeat;
+      transition: opacity 0.42s ease;
+    }
+    .winter .scene:has(#pickup:not([hidden])) i {
+      opacity: 0;
+      transition-delay: calc(var(--house) * 0.22s);
+    }
+    .winter .brand,
+    .winter h1 {
+      font-family: Bodoni, Georgia, serif;
+      font-weight: 400;
+    }
+    .winter h1 {
+      line-height: 1.18;
+      letter-spacing: -0.06em;
+    }
+    .winter .brand > :first-child,
+    .winter #next {
+      color: var(--accent);
+    }
+    .winter .field {
+      background: #0b213fc2;
+      border: 1px solid #deebffa6;
+      border-radius: 50px;
+      box-shadow: 0 12px 40px #00112b26;
+    }
+    .winter input {
+      background: none;
+    }
+    .winter input::placeholder {
+      color: #dae4ee;
+    }
+    .winter #submit {
+      color: #0c203c;
+      border-radius: 50%;
+    }
+    .winter #popup {
+      background: #0d2341;
+    }
+    .winter #results [role="option"] span {
+      color: #dae4ee;
+    }
+    .winter [role="option"]:hover,
+    .winter [aria-selected="true"] {
+      background: #284565;
+    }
+    .winter .later li {
+      border-color: #ffffff47;
+    }
+    .winter .truck,
+    .winter .wheel {
+      background-image: url(/assets/winter-truck.webp);
+    }
+    .winter .bin {
+      background-image: url(/assets/winter-bins.webp);
+    }
+    .winter .truck:before,
+    .winter .bin:before {
+      inset: 91% 1% 0;
+      background: #020e24;
+      opacity: 0.9;
+    }
+    .winter .wheel {
+      animation-delay: 0.38s;
+    }
+    .winter .truck {
+      animation-delay: 0.38s, 1.94s;
+    }
+    .winter .truck:after {
+      position: absolute;
+      top: 70%;
+      left: 91%;
+      width: 66%;
+      height: 32%;
+      content: "";
+      background:
+        radial-gradient(ellipse at 29% 78%, #ffe4a988, transparent 58%),
+        linear-gradient(100deg, #fff3baab, transparent 82%);
+      clip-path: polygon(5% 0, 100% 49%, 100% 100%, 24% 100%, 5% 25%);
+      mask-image: radial-gradient(ellipse at 9% 29%, black, transparent 71%);
+    }
+
+    .winter .lamp,
+    .winter .beacon {
+      position: absolute;
+      top: 70%;
+      left: 93.4%;
+      width: 2.5%;
+      height: 6%;
+      background: #ffffde;
+      border-radius: 30%;
+      box-shadow:
+        0 0 6px 3px #ffd27b,
+        0 0 30px 9px #ffa3449c;
+    }
+    .winter .beacon {
+      top: 9.6%;
+      left: 84.65%;
+      background: #ffbf59;
+      box-shadow:
+        0 0 5px 2px orange,
+        0 0 15px 7px #ff8319ad;
+      animation: flash 0.68s 0.38s 3;
+    }
+    @keyframes flash {
+      0%,
+      75%,
+      100% {
+        opacity: 0.44;
+        transform: scale(0.75);
+      }
+      86% {
+        opacity: 1;
+        transform: scale(1.35);
+      }
+    }
+    @media (max-aspect-ratio: 5 / 4) {
+      .winter .content {
+        padding-top: 8svh;
+      }
+      .winter {
+        --large: 8vw;
+      }
+    }
+    @media (max-width: 650px) {
+      .winter {
+        --large: 12vw;
+      }
+      .winter h1 {
+        min-height: 2.36em;
+        white-space: pre-line;
+      }
+      .winter .content {
+        padding-top: 5svh;
+      }
+    }
+
+    /* Plakat */
+    @font-face {
+      font-family: Barlow;
+      src: url(/assets/barlow-condensed.woff2);
+      font-weight: 800;
+      font-display: swap;
+    }
+    .press {
+      --sky: #fcf5e6;
+      --ink: #15291f;
+      --accent: var(--ink);
+      --large: min(9.4vw, 13.5svh);
+      --red: #cc302a;
+    }
+    .press body {
+      background: var(--sky);
+    }
+    .press .landscape {
+      mask-image: linear-gradient(transparent, #000 28%);
+    }
+    .press .brand,
+    .press h1 {
+      font-family: Barlow, Impact, sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.025em;
+    }
+    .press .brand > :first-child {
+      stroke-width: 2.6;
+    }
+    .press .content {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      grid-template-columns: 52% 44%;
+      justify-content: space-between;
+      padding-top: 5svh;
+      text-align: left;
+    }
+    .press h1 {
+      grid-row: 1 / 4;
+      grid-column: 1;
+      line-height: 0.89;
+      text-wrap: nowrap;
+      white-space: pre-line;
+    }
+    .press h1::first-line {
+      color: var(--red);
+    }
+    .press search,
+    .press #message,
+    .press .answer {
+      grid-column: 2;
+      width: 100%;
+      margin-inline: 0;
+    }
+    .press .search {
+      width: 100%;
+      margin: 1svh 0 0;
+    }
+    .press .field,
+    .press #popup {
+      background: var(--sky);
+      border: 3px solid;
+      border-radius: 0;
+      box-shadow: 6px 6px var(--ink);
+    }
+    .press .field {
+      padding: 0 0 0 18px;
+    }
+    .press #submit {
+      width: 62px;
+      height: 62px;
+      color: var(--sky);
+      border-radius: 0;
+    }
+    .press input {
+      background: none;
+    }
+    .press input::placeholder,
+    .press #results [role="option"] span {
+      color: var(--ink);
+    }
+    .press [role="option"] {
+      border-radius: 0;
+    }
+    .press [role="option"]:hover,
+    .press [aria-selected="true"] {
+      background: #e69f23;
+    }
+    .press .answer,
+    .press #message {
+      margin-top: 24px;
+    }
+    .press #next,
+    .press .actions button {
+      font-weight: 800;
+    }
+    .press .actions {
+      justify-content: start;
+    }
+    .press .later li {
+      border-color: var(--ink);
+    }
+    .press .truck {
+      bottom: 1.2%;
+      background-image: url(/assets/press-truck.svg);
+      animation: register 0.78s cubic-bezier(0.21, 0.72, 0.28, 1) both;
+    }
+    /* Register the red plate separately from the chassis and cab. */
+    .press .truck:after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: url(/assets/press-red.svg) center / 100% no-repeat;
+      animation: ink 0.49s 0.12s both;
+    }
+    @keyframes ink {
+      from {
+        transform: translate(-45%, -58%);
+        opacity: 0;
+      }
+      42% {
+        opacity: 1;
+      }
+      82% {
+        transform: translate(1%, 2%);
+      }
+    }
+    .press .wheel,
+    .press .truck:before,
+    .press .bin:before {
+      display: none;
+    }
+    .press .bin {
+      background: url(/assets/press-bin.svg) center / contain no-repeat;
+      animation: stack 0.36s calc(var(--order) * 0.07s) both;
+    }
+    .press .bins {
+      bottom: calc(var(--panorama) * 0.04);
+    }
+    @keyframes register {
+      0% {
+        transform: translateX(-65vw);
+      }
+      76% {
+        transform: translateX(3%);
+      }
+      91% {
+        transform: translateX(-1%);
+      }
+    }
+    @keyframes stack {
+      0% {
+        transform: translateY(180%);
+      }
+      78% {
+        transform: translateY(-8%);
+      }
+    }
+    @media (max-aspect-ratio: 5 / 4), (max-width: 850px) {
+      .press .content {
+        display: block;
+        padding-top: 2svh;
+      }
+      .press {
+        --large: min(16vw, 12svh);
+      }
+      .press h1 {
+        display: block;
+        max-width: none;
+        min-height: 1.78em;
+        margin: 0;
+      }
+      .press .search {
+        margin: 3svh 0 0;
+      }
+      .press main {
+        --panorama: max(100vw, min(108svh, 270vw));
+      }
+      .press .content {
+        padding-bottom: calc(var(--panorama) * 0.34);
+      }
+      .press .landscape {
+        left: 50%;
+        transform: translateX(max(-50%, min(-31%, -50vw)));
+      }
+    }
+    @media (min-aspect-ratio: 17 / 10) {
+      .press .content {
+        padding-top: 2svh;
+      }
+      .winter .content {
+        padding-top: 1svh;
+      }
+    }
+    @media (max-width: 650px) {
+      #version {
+        right: 6px;
+        bottom: 4px;
+        left: auto;
+      }
+      .press .field {
+        padding-left: 12px;
+      }
+      .press #submit {
+        width: 50px;
+        height: 50px;
+      }
+      .press .search {
+        margin-top: 3svh;
+      }
+    }
     </style>
     <script type="application/ld+json">
       {
@@ -597,31 +1053,36 @@
   <body>
     <main>
       <div aria-hidden="true" class="scene">
-        <picture>
-          <source
-            media="(max-aspect-ratio:2/3)"
-            sizes="100vw"
-            srcset="
-              /assets/street-800.webp   800w,
-              /assets/street-1440.webp 1440w
-            "
-          >
-          <img
-            alt=""
-            fetchpriority="high"
-            sizes="100vw"
-            src="/assets/street-1360.webp"
-            srcset="
-              /assets/street-1360.webp 1360w,
-              /assets/street-1920.webp 1920w
-            "
-          >
-        </picture>
+        <template id="street">
+          <picture>
+            <source
+              media="(max-aspect-ratio:2/3)"
+              sizes="100vw"
+              srcset="
+                /assets/street-800.webp   800w,
+                /assets/street-1440.webp 1440w
+              "
+            >
+            <img
+              alt=""
+              fetchpriority="high"
+              sizes="100vw"
+              src="/assets/street-1360.webp"
+              srcset="
+                /assets/street-1360.webp 1360w,
+                /assets/street-1920.webp 1920w
+              "
+            >
+          </picture>
+        </template>
+        <div id="art"></div>
         <div hidden id="pickup">
           <div class="bins"></div>
           <div class="truck">
             <div class="wheel"></div>
             <div class="wheel"></div>
+            <div class="lamp"></div>
+            <div class="beacon"></div>
           </div>
         </div>
       </div>
@@ -707,6 +1168,11 @@
         </section>
         <p class="sr" id="announcement" role="status"></p>
       </div>
+      <select aria-label="Design" id="version">
+        <option value="0">0 Nabolaget</option>
+        <option value="1">1 Vinternatt</option>
+        <option value="2">2 Plakat</option>
+      </select>
     </main>
     <footer>
       <a href="/docs">API-dokumentasjon</a
@@ -724,6 +1190,53 @@
     const submit = $("#submit");
     const unavailable =
       "Henteplanen for denne kommunen er ikke tilgjengelig nå.";
+    // Review variants share the form, selection and live schedule.
+    const versions = ["neighbourhood", "winter", "press"];
+    const version = $("#version");
+    const page = new URL(location.href);
+    const lastWord = / (\S+)$/;
+    function headline(text) {
+      title.textContent =
+        version.value === "0" ? text : text.replace(lastWord, "\n$1");
+    }
+    function changeVersion() {
+      const index = version.selectedIndex;
+      document.documentElement.className = versions[index];
+      headline(title.textContent.replace("\n", " "));
+      const art = $("#art");
+      if (index === 0) {
+        art.replaceChildren($("#street").content.cloneNode(true));
+      } else {
+        const panorama = document.createElement("div");
+        panorama.className = "landscape";
+        const image = new Image();
+        const scene = index === 1 ? "vinternatt" : "plakat";
+        image.alt = "";
+        image.fetchPriority = "high";
+        image.sizes = "max(100vw, min(118svh, 290vw))";
+        image.srcset = `/assets/${scene}-1344.webp 1344w, /assets/${scene}-1920.webp 1920w`;
+        panorama.append(image);
+        if (index === 1) {
+          for (let house = 0; house < 5; house += 1) {
+            const mask = document.createElement("i");
+            mask.style.setProperty("--house", house);
+            panorama.append(mask);
+          }
+        }
+        art.replaceChildren(panorama);
+      }
+      $(".brand").href = index ? `/?v=${index}` : "/";
+    }
+    version.value = page.searchParams.get("v") || "0";
+    if (version.selectedIndex < 0) {
+      version.selectedIndex = 0;
+    }
+    changeVersion();
+    version.onchange = () => {
+      page.searchParams.set("v", version.value);
+      history.replaceState(null, "", page);
+      changeVersion();
+    };
     let session = newSession();
     let request,
       timer,
@@ -811,7 +1324,7 @@
       choices = [];
       closeList();
       message();
-      title.textContent = question;
+      headline(question);
       $("#pickup").hidden = true;
       $(".answer").hidden = true;
       selected = !!address;
@@ -960,7 +1473,7 @@
       if (!popup.hidden && choices.length && !selected) {
         return choices[Math.max(0, active)].choose();
       }
-      input.focus();
+      input.focus({ preventScroll: true });
       if (selected) {
         input.value = "";
         reset();
@@ -1087,7 +1600,7 @@
           continue;
         }
         if (seen.size === 0) {
-          title.textContent = date(iso, true);
+          headline(date(iso, true));
           $("#next").textContent =
             names.length > 2
               ? new Intl.ListFormat("nb-NO").format(names)
@@ -1120,15 +1633,20 @@
         residual: 26.3,
       };
       $(".bins").replaceChildren(
-        ...categories.map((category) => {
+        ...categories.map((category, index) => {
           const bin = document.createElement("div");
           bin.className = "bin";
+          bin.style.setProperty("--order", index);
           bin.style.setProperty("--x", `${offsets[category] ?? 26.3}%`);
           return bin;
         })
       );
       $("#pickup").hidden = false;
+      // The poster wheels are printed into the truck.
       const radius = $(".wheel").offsetWidth / 2;
+      if (!radius) {
+        return;
+      }
       $(".truck").style.setProperty(
         "--turn",
         `${(-innerWidth * 0.62) / radius}rad`
