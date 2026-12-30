@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # The merge commit and its first parent, the base.
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - name: No new lint errors
+        if: always()
+        run: |
+          git worktree add -q ../base HEAD^1
+          ln -s "$PWD/node_modules" ../base/node_modules
+          errors() { bunx biome lint src --reporter=json --max-diagnostics=none 2>/dev/null | jq -e .summary.errors; }
+          before="$(cd ../base && errors)" || true
+          after="$(errors)" || true
+          echo "Lint errors: ${before:?} before, ${after:?} now"
+          if [ "$after" -gt "$before" ]; then
+            git diff --name-only --diff-filter=d HEAD^1 -- src | xargs bunx biome lint
+            exit 1
+          fi
+      - run: bun run test
+        if: always()
+
+  smoke:
+    name: smoke
+    # A revert brings back a provider that is known to be broken.
+    if: ${{ !startsWith(github.head_ref, 'provider-repair/revert-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - name: Check the changed providers against the live services
+        run: |
+          providers="$(git diff --name-only --diff-filter=d HEAD^1 -- src/providers | xargs -r -n1 basename -s .ts | paste -sd, -)"
+          echo "Changed: ${providers:-none}"
+          if [ -n "$providers" ]; then
+            SMOKE_PROVIDERS="$providers" SMOKE_REPORT=smoke-report.json bun run test:smoke
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-report
+          path: smoke-report.json
+          if-no-files-found: ignore
+          retention-days: 3

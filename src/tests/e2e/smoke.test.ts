@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 import { sameHouse } from "@/addresses/house";
 import { getAllProviders, getProvider } from "@/providers/registry";
 import { searchProvider } from "@/providers/search";
@@ -7,6 +7,7 @@ import {
   assertValidPickup,
   PROVIDER_FIXTURES,
 } from "../setup";
+import { type ProviderCall, withCalls } from "./capture";
 
 // noinspection MagicNumber
 const RETRY_DELAY_MS = 30 * 1000;
@@ -14,6 +15,25 @@ const PROVIDER_TIMEOUT = 3 * 60 * 1000; // noinspection MagicNumber
 
 // Norkart refuses our calls until we have our own API key, so do not call it daily.
 const SKIPPED = new Set(["norkart"]);
+
+// CI checks only the providers that a pull request changes.
+const ONLY = process.env.SMOKE_PROVIDERS?.split(",");
+
+interface Attempt {
+  /** What the provider answered. The bodies stay only when the attempt failed. */
+  calls: ProviderCall[];
+  failures: string[];
+  passed: number;
+  total: number;
+}
+
+const report: Record<string, { addresses: string[]; attempts: Attempt[] }> = {};
+
+afterAll(async () => {
+  if (process.env.SMOKE_REPORT) {
+    await Bun.write(process.env.SMOKE_REPORT, JSON.stringify(report));
+  }
+});
 
 interface AddressTestResult {
   error?: string;
@@ -47,13 +67,16 @@ async function testAddress(
 }
 
 /** One provider is down when no address gives a date, also without an error. */
-async function testProvider(providerId: string, addresses: string[]) {
+async function testProvider(
+  providerId: string,
+  addresses: string[]
+): Promise<Attempt> {
   const provider = getProvider(providerId);
   if (!provider) {
     throw new Error(`Provider ${providerId} not found in registry`);
   }
-  const results = await Promise.all(
-    addresses.map((query) => testAddress(provider, query))
+  const { calls, result: results } = await withCalls(() =>
+    Promise.all(addresses.map((query) => testAddress(provider, query)))
   );
   const failures = results
     .filter((r) => r.error)
@@ -62,11 +85,14 @@ async function testProvider(providerId: string, addresses: string[]) {
     failures.push("  - no address has an upcoming pickup");
   }
   const passed = results.filter((r) => !r.error).length;
-  return {
+  const attempt = {
+    calls: failures.length > 0 ? calls : calls.map((c) => ({ ...c, body: "" })),
     failures,
     passed: results.some((r) => r.pickups > 0) ? passed : 0,
     total: results.length,
   };
+  report[providerId]?.attempts.push(attempt);
+  return attempt;
 }
 
 test("every provider has test addresses", () => {
@@ -79,13 +105,14 @@ test("every provider has test addresses", () => {
 
 describe("providers", () => {
   for (const [providerId, addresses] of Object.entries(PROVIDER_FIXTURES)) {
-    if (SKIPPED.has(providerId)) {
+    if (SKIPPED.has(providerId) || ONLY?.includes(providerId) === false) {
       test.skip(providerId, () => undefined);
       continue;
     }
     test.concurrent(
       providerId,
       async () => {
+        report[providerId] = { addresses, attempts: [] };
         let result = await testProvider(providerId, addresses);
         if (result.failures.length > 0) {
           console.warn(

@@ -39,7 +39,9 @@ describe("withFallback", () => {
       pickups: 1,
     });
     const stored = db
-      .query<{ data: string }, []>("SELECT data FROM cache LIMIT 1")
+      .query<{ data: string }, []>(
+        "SELECT data FROM cache WHERE key = 'test:private-location'"
+      )
       .get();
     expect(JSON.parse(stored?.data ?? "[]")[0]).toMatchObject({
       categories: ["paper", "plastic"],
