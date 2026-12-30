@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { sameHouse } from "@/addresses/house";
 import { getAllProviders, getProvider } from "@/providers/registry";
 import { searchProvider } from "@/providers/search";
+import { db } from "@/storage/database";
 import {
   assertValidAddress,
   assertValidPickup,
@@ -119,6 +120,10 @@ describe("providers", () => {
             `${providerId} failed, trying again in 30 seconds:\n${result.failures.join("\n")}`
           );
           await Bun.sleep(RETRY_DELAY_MS);
+          // Else an empty schedule comes from the cache, not from the provider.
+          db.prepare("DELETE FROM cache WHERE key LIKE ?1").run(
+            `${providerId}:%`
+          );
           result = await testProvider(providerId, addresses);
         }
         console.log(

@@ -4,6 +4,8 @@ import type { WastePickup } from "./types";
 
 // noinspection MagicNumber
 const TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+// No pickups can also mean that the provider changed, so ask again soon.
+const EMPTY_TTL_MS = 5 * 60 * 1000;
 
 const stmtGet = db.prepare<{ data: string; expires_at: number }, [string]>(
   "SELECT data, expires_at FROM cache WHERE key = ?1"
@@ -38,7 +40,8 @@ export async function withFallback(
   try {
     const data = await fetcher();
     const classified = classifyCachedPickups(key, data);
-    stmtUpsert.run(key, JSON.stringify(classified), Date.now() + TTL_MS);
+    const ttl = classified.length > 0 ? TTL_MS : EMPTY_TTL_MS;
+    stmtUpsert.run(key, JSON.stringify(classified), Date.now() + ttl);
     return classified;
   } catch (err) {
     if (row) {

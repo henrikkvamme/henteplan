@@ -114,6 +114,16 @@ describe("withFallback", () => {
   });
 });
 
+test("asks again soon when a house has no pickups", async () => {
+  await withFallback("test:empty", () => Promise.resolve([]));
+  const row = db
+    .query<{ expires_at: number }, []>(
+      "SELECT expires_at FROM cache WHERE key = 'test:empty'"
+    )
+    .get();
+  expect(row?.expires_at).toBeLessThan(Date.now() + 6 * 60_000);
+});
+
 describe("withGenericFallback", () => {
   // noinspection MagicNumber
   const ttl = 60_000;
