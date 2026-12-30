@@ -8,13 +8,20 @@ Norway has **356 municipalities**. This document tracks which are covered, which
 ## Repair of a broken provider
 
 The daily smoke test uploads `smoke-report.json` with what each failing provider answered. When a
-provider changed its site or API, a maintenance job outside this repository opens a pull request
-from an `auto-repair/` branch. It may change only `src/providers/{id}.ts` and add one new
-`src/tests/unit/{id}-*.test.ts`. It merges when the CI checks pass on that commit, and reverts when
-the provider does not work on henteplan.no afterwards. A provider that blocks us, answers 5xx or
-times out is never repaired this way.
+provider changed its site or API, a maintenance job outside this repository lets a model write a
+repair. The job pushes it as one commit to an `auto-repair/` branch, without a pull request. The
+commit may change only `src/providers/{id}.ts` and add one new `src/tests/unit/{id}-*.test.ts`. When
+the CI checks pass, the same commit goes to `main` as a fast-forward. The commit message says that a
+model wrote it and links the smoke test that failed.
 
-CI runs the live smoke test for the providers that a pull request changes.
+The job then asks henteplan.no for the schedules of the test addresses, and pushes a revert the same
+way when the provider still fails. It counts only a schedule with a `Last-Modified` time after the
+deployment. A new build does not reuse schedules that an earlier build stored, but it still shows one
+while the provider fails: that answer has a `Warning` header and no `Last-Modified`.
+
+A provider that blocks us, answers 5xx or times out is never repaired this way.
+
+CI runs the live smoke test for the providers that a change touches.
 
 ## 1. Implemented Providers
 

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { scanCachedFractionLabels } from "@/fractions/classifier";
-import { withFallback, withGenericFallback } from "@/providers/cache";
+import { originOf, withFallback, withGenericFallback } from "@/providers/cache";
 import type { WastePickup } from "@/providers/types";
+import { originHeaders } from "@/routes/schedule";
 import { db } from "@/storage/database";
 
 afterEach(() => {
@@ -65,7 +66,7 @@ describe("withFallback", () => {
     ]);
 
     const result = await withFallback("test:legacy", () =>
-      Promise.reject(new Error("fresh fetch should not run"))
+      Promise.reject(new Error("provider down"))
     );
 
     expect(result[0]).toMatchObject({
@@ -165,4 +166,55 @@ describe("withGenericFallback", () => {
       })
     ).rejects.toThrow("service down");
   });
+});
+
+describe("a row from an earlier build", () => {
+  const seed = (key: string) =>
+    db.exec("INSERT INTO cache (key, data, expires_at) VALUES (?1, ?2, ?3)", [
+      key,
+      JSON.stringify([PICKUP]),
+      Date.now() + 60_000,
+    ]);
+
+  test("does not hide what the provider answers now", async () => {
+    seed("test:build");
+    const next = { ...PICKUP, date: "2026-01-08" };
+    const result = await withFallback("test:build", () =>
+      Promise.resolve([next])
+    );
+    expect(result).toEqual([next]);
+    expect(originHeaders(result)["Last-Modified"]).toBeDefined();
+  });
+
+  test("replaces a row of this build too", async () => {
+    await withFallback("test:overlap", () => Promise.resolve([PICKUP]));
+    // The old container still runs for a moment and writes its own answer.
+    db.exec("UPDATE cache SET expires_at = expires_at + 1");
+    const next = { ...PICKUP, date: "2026-01-08" };
+    expect(
+      await withFallback("test:overlap", () => Promise.resolve([next]))
+    ).toEqual([next]);
+  });
+
+  test("is the answer when the provider fails, and says so", async () => {
+    seed("test:build-stale");
+    const result = await withFallback("test:build-stale", () =>
+      Promise.reject(new Error('Søk "feil": 403\r\nX-Bad: 1'))
+    );
+    expect(result).toEqual([PICKUP]);
+    expect(originHeaders(result)).toEqual({
+      "Cache-Control": "no-cache",
+      Warning: '111 - "S?k ?feil?: 403??X-Bad: 1"',
+    });
+  });
+});
+
+test("keeps the time of the fetch while it serves the cached schedule", async () => {
+  const fetcher = () => Promise.resolve([PICKUP]);
+  const first = await withFallback("test:time", fetcher);
+  await Bun.sleep(5);
+  const second = await withFallback("test:time", fetcher);
+  expect(second).not.toBe(first);
+  expect(originOf(first)).toBeDefined();
+  expect(originOf(second)).toEqual(originOf(first));
 });

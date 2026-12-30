@@ -17,11 +17,12 @@ const PROVIDER_TIMEOUT = 3 * 60 * 1000; // noinspection MagicNumber
 // Norkart refuses our calls until we have our own API key, so do not call it daily.
 const SKIPPED = new Set(["norkart"]);
 
-// CI checks only the providers that a pull request changes.
+// CI checks only the providers that a change touches. It keeps every answer, so
+// that a block message in a run that passed is seen too.
 const ONLY = process.env.SMOKE_PROVIDERS?.split(",");
 
 interface Attempt {
-  /** What the provider answered. The bodies stay only when the attempt failed. */
+  /** What the provider answered. The daily run keeps the bodies only of a failed attempt. */
   calls: ProviderCall[];
   failures: string[];
   passed: number;
@@ -87,7 +88,10 @@ async function testProvider(
   }
   const passed = results.filter((r) => !r.error).length;
   const attempt = {
-    calls: failures.length > 0 ? calls : calls.map((c) => ({ ...c, body: "" })),
+    calls:
+      ONLY || failures.length > 0
+        ? calls
+        : calls.map((c) => ({ ...c, body: "" })),
     failures,
     passed: results.some((r) => r.pickups > 0) ? passed : 0,
     total: results.length,

@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: ["auto-repair/**"] # One commit each, see docs/PROVIDERS.md.
 
 permissions:
   contents: read
@@ -13,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2 # The merge commit and its first parent, the base.
+          fetch-depth: 2 # The commit and its first parent, the base.
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
@@ -42,7 +44,7 @@ jobs:
   smoke:
     name: smoke
     # A revert brings back a provider that is known to be broken.
-    if: ${{ !startsWith(github.head_ref, 'auto-repair/revert-') }}
+    if: ${{ !startsWith(github.head_ref || github.ref_name, 'auto-repair/revert-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
