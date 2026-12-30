@@ -72,23 +72,58 @@ async function addressOf(locationId: string): Promise<string[]> {
   return [only.street, only.number, only.postalCode];
 }
 
+const MONTHS =
+  "januar februar mars april mai juni juli august september oktober november desember".split(
+    " "
+  );
+
+/** A date written out, such as "Mandag 4. januar 2027". */
+const WRITTEN_DATE = /(\d{1,2})\.\s*([a-z]+)\s+(\d{4})/iu;
+
+function isoDate(text: string): string | undefined {
+  const [, day = "", name = "", year = ""] = WRITTEN_DATE.exec(text) ?? [];
+  const month = MONTHS.indexOf(name.toLowerCase()) + 1;
+  if (month === 0) {
+    return;
+  }
+  return `${year}-${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
+function pickupsOf(fraction: string | undefined, dates: string[]) {
+  if (!fraction) {
+    return [];
+  }
+  const slug = fraction.toLowerCase();
+  const fractionId = FRACTION_IDS[slug] ?? slug.replace(/\s+/gu, "-");
+  return dates.map((date) => ({ date, fraction, fractionId }));
+}
+
 export function parseRfdPage(
   html: string
 ): Array<{ date: string; fraction: string; fractionId: string }> {
-  return parseHtml(html)
+  const root = parseHtml(html);
+  const sections = root
     .querySelectorAll("section.pickup")
-    .flatMap((section) => {
-      const fraction = section.querySelector(".pickup__title")?.text.trim();
-      if (!fraction) {
-        return [];
-      }
-      const slug = fraction.toLowerCase();
-      return section.querySelectorAll("time").map((time) => ({
-        date: (time.getAttribute("datetime") ?? "").slice(0, 10),
-        fraction,
-        fractionId: FRACTION_IDS[slug] ?? slug.replace(/\s+/gu, "-"),
-      }));
-    });
+    .flatMap((section) =>
+      pickupsOf(
+        section.querySelector(".pickup__title")?.text.trim(),
+        section
+          .querySelectorAll("time")
+          .map((time) => (time.getAttribute("datetime") ?? "").slice(0, 10))
+      )
+    );
+  // Since December 2026 each list starts with the fraction, then has the dates.
+  const lists = root
+    .querySelectorAll("ul.navigationlist--pickup")
+    .flatMap((list) =>
+      pickupsOf(
+        list.querySelector(".navigationlist__item--title")?.text.trim(),
+        list
+          .querySelectorAll("li")
+          .flatMap((item) => isoDate(item.text) ?? [])
+      )
+    );
+  return [...sections, ...lists];
 }
 
 function getPickups(locationId: string) {
