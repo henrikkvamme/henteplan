@@ -9,7 +9,7 @@ Norway has **356 municipalities**. This document tracks which are covered, which
 
 The daily smoke test uploads `smoke-report.json` with what each failing provider answered. When a
 provider changed its site or API, a maintenance job outside this repository opens a pull request
-from a `auto-repair/` branch. It may change only `src/providers/{id}.ts` and add one new
+from an `auto-repair/` branch. It may change only `src/providers/{id}.ts` and add one new
 `src/tests/unit/{id}-*.test.ts`. It merges when the CI checks pass on that commit, and reverts when
 the provider does not work on henteplan.no afterwards. A provider that blocks us, answers 5xx or
 times out is never repaired this way.
