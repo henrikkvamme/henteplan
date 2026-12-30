@@ -39,7 +39,7 @@ jobs:
   smoke:
     name: smoke
     # A revert brings back a provider that is known to be broken.
-    if: ${{ !startsWith(github.head_ref, 'provider-repair/revert-') }}
+    if: ${{ !startsWith(github.head_ref, 'auto-repair/revert-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
