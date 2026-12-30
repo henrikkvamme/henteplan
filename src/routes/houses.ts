@@ -25,7 +25,8 @@ app.get("/api/internal/houses", async (c) => {
     return c.json({ results: sameHouse(q, matches, places) });
   } catch (err) {
     console.error(`[houses] ${providerId} search failed`, err);
-    return c.json({ results: [] }, 502);
+    const error = err instanceof Error ? err.message : String(err);
+    return c.json({ error, results: [] }, 502);
   }
 });
 

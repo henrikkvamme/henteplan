@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { originOf } from "../providers/cache";
 import { getProvider } from "../providers/registry";
 import type { WastePickup } from "../providers/types";
 import {
@@ -35,7 +36,8 @@ const route = createRoute({
           schema: scheduleSchema,
         },
       },
-      description: "Pickup schedule and available address-specific categories",
+      description:
+        "Pickup schedule and available address-specific categories. `Last-Modified` says when the provider gave it. An older schedule, sent while the provider fails, has a `Warning` header instead.",
     },
     400: validationErrorResponse,
     404: apiErrorResponse("Provider not found", {
@@ -71,6 +73,30 @@ export function buildScheduleResponse(
   };
 }
 
+const NOT_HEADER_TEXT_RE = /[^\x20-\x7e]|["\\]/g;
+const MAX_WARNING = 200;
+
+/**
+ * Says when the provider gave this schedule. An old schedule, shown because the
+ * provider fails now, has the reason in place of a time.
+ */
+export function originHeaders(pickups: WastePickup[]): Record<string, string> {
+  const origin = originOf(pickups);
+  // Without it, a browser may keep an answer that has Last-Modified.
+  const headers = { "Cache-Control": "no-cache" };
+  if (!origin) {
+    return headers;
+  }
+  if ("fetchedAt" in origin) {
+    const time = new Date(origin.fetchedAt).toUTCString();
+    return { ...headers, "Last-Modified": time };
+  }
+  const reason = origin.error
+    .replace(NOT_HEADER_TEXT_RE, "?")
+    .slice(0, MAX_WARNING);
+  return { ...headers, Warning: `111 - "${reason}"` };
+}
+
 app.openapi(route, async (c) => {
   const { provider: providerId, locationId } = c.req.valid("query");
   const provider = getProvider(providerId);
@@ -89,7 +115,11 @@ app.openapi(route, async (c) => {
 
   try {
     const pickups = await provider.getPickups(locationId);
-    return c.json(buildScheduleResponse(providerId, pickups), 200);
+    return c.json(
+      buildScheduleResponse(providerId, pickups),
+      200,
+      originHeaders(pickups)
+    );
   } catch (err) {
     return c.json(
       {

@@ -84,6 +84,10 @@ async function searchAddress(query: string): Promise<AddressMatch[]> {
     }
   }
 
+  const failed = [stRes, snRes].find((res) => !res.ok);
+  if (results.length === 0 && failed) {
+    throw new Error(`Renovasjonen address search failed: ${failed.status}`);
+  }
   return results;
 }
 
