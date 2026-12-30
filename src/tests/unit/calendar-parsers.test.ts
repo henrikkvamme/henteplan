@@ -62,9 +62,9 @@ test("Oslo drops unknown dates and other entrances", () => {
 
 test("Drammen reads each list as one kind of waste", () => {
   expect(
-    parseRfdPage(`<ul class="navigationlist navigationlist--pickup">
-      <li class="navigationlist__item--title"><span>Matavfall</span></li>
-      <li>Mandag 4. januar 2027</li><li>Mandag 18. januar 2027</li></ul>`)
+    parseRfdPage(`<section class="pickup"><h3 class="pickup__title">Matavfall</h3>
+      <time datetime="2027-01-04T00:00">4. januar</time>
+      <time datetime="2027-01-18T00:00">18. januar</time></section>`)
   ).toEqual([
     { date: "2027-01-04", fraction: "Matavfall", fractionId: "1" },
     { date: "2027-01-18", fraction: "Matavfall", fractionId: "1" },

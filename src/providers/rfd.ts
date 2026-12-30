@@ -1,5 +1,4 @@
 import { parse as parseHtml } from "node-html-parser";
-import { MONTHS } from "../dates";
 import { normalizePickups } from "../fractions/classifier";
 import { withFallback } from "./cache";
 import type { AddressMatch, ProviderMeta, WasteProvider } from "./types";
@@ -23,8 +22,6 @@ interface RfdSuggestion {
   postalCode: string;
   street: string;
 }
-
-const DATE_RE = /(\d{1,2})\.\s*(\p{L}+)\s+(\d{4})/u;
 
 const meta: ProviderMeta = {
   id: "rfd",
@@ -79,29 +76,18 @@ export function parseRfdPage(
   html: string
 ): Array<{ date: string; fraction: string; fractionId: string }> {
   return parseHtml(html)
-    .querySelectorAll("ul.navigationlist--pickup")
-    .flatMap((list) => {
-      const fraction = list
-        .querySelector(".navigationlist__item--title")
-        ?.text.trim();
+    .querySelectorAll("section.pickup")
+    .flatMap((section) => {
+      const fraction = section.querySelector(".pickup__title")?.text.trim();
       if (!fraction) {
         return [];
       }
       const slug = fraction.toLowerCase();
-      return list
-        .querySelectorAll("li")
-        .filter((li) => !li.classList.contains("navigationlist__item--title"))
-        .flatMap((li) => {
-          const [, day = "", name = "", year] = li.text.match(DATE_RE) ?? [];
-          const month = MONTHS[name.toLowerCase()];
-          return month
-            ? {
-                date: `${year}-${month}-${day.padStart(2, "0")}`,
-                fraction,
-                fractionId: FRACTION_IDS[slug] ?? slug.replace(/\s+/gu, "-"),
-              }
-            : [];
-        });
+      return section.querySelectorAll("time").map((time) => ({
+        date: (time.getAttribute("datetime") ?? "").slice(0, 10),
+        fraction,
+        fractionId: FRACTION_IDS[slug] ?? slug.replace(/\s+/gu, "-"),
+      }));
     });
 }
 
