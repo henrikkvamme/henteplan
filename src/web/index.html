@@ -10,7 +10,7 @@
     >
     <link href="https://henteplan.no" rel="canonical">
     <meta content="index, follow" name="robots">
-    <meta content="#2A7C6F" name="theme-color">
+    <meta content="#0a1a31" name="theme-color">
 
     <!-- Open Graph -->
     <meta content="website" property="og:type">
@@ -28,7 +28,7 @@
     <meta content="1200" property="og:image:width">
     <meta content="630" property="og:image:height">
     <meta
-      content="Henteplan — norsk renovasjonskalender med fargerike avfallsbeholdere"
+      content="Henteplan — norsk renovasjonskalender i en snødekt gate"
       property="og:image:alt"
     >
     <meta content="nb_NO" property="og:locale">
@@ -45,7 +45,7 @@
     >
     <meta content="https://henteplan.no/assets/og.png" name="twitter:image">
     <meta
-      content="Henteplan — norsk renovasjonskalender med fargerike avfallsbeholdere"
+      content="Henteplan — norsk renovasjonskalender i en snødekt gate"
       name="twitter:image:alt"
     >
 
@@ -57,10 +57,32 @@
 
     <style>
     @font-face {
-      font-family: Fraunces;
-      src: url(/assets/fraunces.woff2);
+      font-family: Bodoni;
+      src: url(/assets/bodoni-moda.woff2);
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: Manrope;
+      src: url(/assets/manrope.woff2);
       font-weight: 400 600;
       font-display: swap;
+    }
+    :root {
+      --ink: #fffcf3;
+      --accent: #ffdb97;
+      --sky: #0a1a31;
+      --body: 16px;
+      --medium: clamp(20px, 1.55vw, 24px);
+      --large: min(6.25vw, 9.5svh);
+      color-scheme: dark;
+    }
+    body {
+      font:
+        400 var(--body) / 1.4 Manrope,
+        sans-serif;
+      color: var(--ink);
+      background: var(--sky);
     }
     * {
       box-sizing: border-box;
@@ -68,21 +90,6 @@
     }
     [hidden] {
       display: none !important;
-    }
-    :root {
-      --ink: #112f32;
-      --accent: #086158;
-      --sky: #a5c7c7;
-      --body: 16px;
-      --medium: clamp(19px, 1.55vw, 24px);
-      --large: clamp(36px, 5.25vw, 90px);
-    }
-    body {
-      font:
-        400 var(--body) / 1.4 system-ui,
-        sans-serif;
-      color: var(--ink);
-      background: #faf6ed;
     }
     button,
     input,
@@ -103,11 +110,6 @@
       background: none;
       border: 0;
     }
-    a:hover,
-    button:hover {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
     :focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 4px;
@@ -123,13 +125,16 @@
       stroke-linejoin: round;
     }
     main {
-      --street: min(100svh, 62vw);
-      --car: min(29vw, 47svh, 540px);
+      --panorama: max(100vw, min(118svh, 290vw));
+      --street: min(100svh, calc(var(--panorama) * 0.5625));
       position: relative;
       min-height: 100svh;
       padding: 0 5vw 0;
       overflow: clip;
-      background: var(--sky);
+
+      background:
+        url(/assets/stars.svg) center top / max(100%, 840px) auto no-repeat,
+        linear-gradient(#08172e, #18375e 46%, #53759b 80%);
       isolation: isolate;
     }
     .scene {
@@ -137,13 +142,6 @@
       inset: auto 0 0;
       z-index: -1;
       height: var(--street);
-    }
-    picture img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center bottom;
-      mask-image: linear-gradient(transparent, #000 17%);
     }
     header,
     footer,
@@ -156,30 +154,6 @@
     header {
       height: clamp(76px, 10svh, 115px);
     }
-    .brand,
-    h1 {
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 600;
-      letter-spacing: -0.05em;
-    }
-    .brand {
-      gap: 7px;
-      font-size: var(--medium);
-    }
-    .brand svg {
-      width: 1.25em;
-      height: 1.25em;
-    }
-    #agent {
-      padding: 0 17px;
-      background: #fff2;
-      border: 1px solid #16373548;
-      border-radius: 99px;
-    }
-    #agent:hover {
-      text-decoration: none;
-      background: #ffffff55;
-    }
     .copied .copy,
     .check {
       display: none;
@@ -190,37 +164,79 @@
     }
     .content {
       padding-top: clamp(16px, 3svh, 56px);
-      padding-bottom: calc(var(--street) * 0.43);
+
+      padding-bottom: calc(var(--panorama) * 0.23);
       text-align: center;
     }
     h1 {
-      font-size: var(--large);
-      line-height: 1.08;
+      font:
+        400 var(--large) / 1.15 Bodoni,
+        Georgia,
+        serif;
+      word-spacing: 0.06em;
+      letter-spacing: -0.043em;
       text-wrap: balance;
     }
-    .search,
-    .answer {
-      width: min(100%, 620px);
-      margin-inline: auto;
+    .brand {
+      font-size: var(--medium);
+      font-weight: 600;
+      letter-spacing: -0.045em;
     }
-    .search {
+    .brand img {
+      width: 1.55em;
+      height: 1.55em;
+    }
+    .sign {
       position: relative;
-      margin-top: clamp(20px, 3svh, 36px);
+      width: min(100%, 620px);
+      padding: 5px;
+      margin: clamp(24px, 3.8svh, 48px) auto 0;
+      background:
+        radial-gradient(
+          ellipse 120px 90px at calc(100% - 35px) 0,
+          #f9c57838,
+          transparent
+        ),
+        linear-gradient(170deg, #345882, #173963 28%, #102b50 85%, #1d4069);
+      border: 1px solid #aac2d9;
+      border-top-color: #e6edf1;
+      border-radius: 20px;
+      box-shadow:
+        inset 0 2px 3px #fff5,
+        inset 0 -3px 4px #04172d,
+        0 3px 0 #071c36,
+        0 6px 9px #04122959,
+        0 20px 42px #04132d40;
+    }
+    .sign:before,
+    .sign:after {
+      position: absolute;
+      pointer-events: none;
+      content: "";
+    }
+    .sign:before {
+      inset: 5px;
+      border: 1px solid #c7ddf6ab;
+      border-radius: 14px;
+    }
+    .sign:after {
+      top: -11px;
+      left: 2%;
+      width: 96%;
+      height: 17px;
+      background: url(/assets/snow.svg) left bottom / 100% 100% no-repeat;
+      filter: drop-shadow(0 2px 1px #04193066);
     }
     .field {
+      position: relative;
       display: flex;
       gap: 14px;
       align-items: center;
-      padding: 9px 10px 9px 24px;
-      background: white;
-      border-radius: 21px;
-      box-shadow:
-        0 10px 30px #2449481a,
-        0 2px 4px #16373516;
+      padding: 7px 8px 7px 20px;
     }
     .field:focus-within {
-      outline: 3px solid var(--accent);
-      outline-offset: 3px;
+      outline: 2px solid var(--accent);
+      border-radius: 14px;
     }
     .field > svg {
       width: 23px;
@@ -233,18 +249,45 @@
       padding: 0;
       font-size: var(--medium);
       outline: none !important;
+      background: none;
+
       border: 0;
     }
     input::placeholder {
-      color: #536767;
+      color: #e1ebf9;
+      opacity: 1;
     }
     #submit {
+      position: relative;
       flex: none;
       width: 52px;
       height: 52px;
-      color: white;
-      background: var(--accent);
-      border-radius: 14px;
+      color: #31271f;
+      background: linear-gradient(#ffedb9, #ffc06b);
+      border-radius: 9px;
+      box-shadow:
+        inset 0 2px 2px #fff9,
+        inset 0 -2px 2px #c4742d,
+        0 2px 4px #051427,
+        0 0 18px #ffa44540;
+    }
+    #submit:before {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      border-radius: inherit;
+      box-shadow: 0 0 30px 7px #ffbd5866;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .field:focus-within #submit:before,
+    #submit:hover:before {
+      opacity: 1;
+    }
+    .actions svg,
+    #agent svg {
+      color: var(--accent);
     }
     #submit svg {
       width: 24px;
@@ -257,15 +300,17 @@
     #submit.clear svg {
       transform: rotate(45deg);
     }
+
     #popup {
       position: absolute;
-      inset: calc(100% + 10px) 0 auto;
-      z-index: 1;
-      padding: 8px;
+      inset: calc(100% + 12px) 0 auto;
+      z-index: 2;
+      padding: 7px;
       text-align: left;
-      background: white;
-      border-radius: 18px;
-      box-shadow: 0 12px 32px #16373524;
+      background: #102b50;
+      border: 1px solid #9db8d5;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px #05162c80;
       animation: open 0.16s ease-out;
     }
     #results {
@@ -287,39 +332,118 @@
       border-radius: 11px;
     }
     [role="option"] span {
-      color: #465e60;
+      color: #d2e1f3;
     }
     [aria-selected="true"],
     [role="option"]:hover {
-      background: #e2f1ed;
+      background: #31557e;
     }
     #message,
     .answer {
-      margin: 14px auto 0;
+      padding: 0 19px 13px;
     }
-    #next {
+    #message {
+      padding-top: 10px;
+    }
+    #next:not(:empty) {
+      padding: 12px 0;
       font-size: var(--medium);
       font-weight: 600;
+      color: var(--accent);
       text-wrap: balance;
+      border-top: 1px solid #b1d1fa55;
+    }
+
+    .answer :where(#next) span {
+      display: inline-block;
+      max-width: 100%;
+    }
+    #next span:before {
+      display: inline-block;
+      width: 0.69em;
+      height: 0.83em;
+      margin-right: 0.35em;
+      vertical-align: -0.04em;
+      content: "";
+      background: linear-gradient(
+        to bottom,
+        var(--lid) 22%,
+        #091d39 22% 30%,
+        #bbd3ea 30%,
+        #6b8eb2 87%,
+        #071832 87%
+      );
+      clip-path: polygon(
+        25% 0,
+        75% 0,
+        75% 8%,
+        100% 8%,
+        100% 22%,
+        94% 22%,
+        84% 100%,
+        65% 100%,
+        65% 87%,
+        35% 87%,
+        35% 100%,
+        16% 100%,
+        6% 22%,
+        0 22%,
+        0 8%,
+        25% 8%
+      );
     }
     .later {
       padding: 0;
-      margin-top: 10px;
     }
     .later li {
       gap: 16px;
-      padding: 9px 0;
+      padding: 8px 0;
       text-align: right;
-      border-top: 1px solid #112f3233;
+      border-top: 1px solid #b1d1fa38;
     }
     time {
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+
+    time {
+      color: #d4e4f6;
+    }
     .actions {
-      gap: 30px;
-      justify-content: center;
-      margin-top: 4px;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .actions > * {
+      flex: auto;
+    }
+    .actions > *,
+    #agent {
+      padding: 0 14px;
+      font-weight: 600;
+      background: linear-gradient(#ffffff12, #ffffff06);
+      border: 1px solid #aecff75c;
+      border-radius: 9px;
+      box-shadow:
+        inset 0 1px #fff1,
+        0 2px 3px #071a3344;
+    }
+    button,
+    a {
+      transition: transform 0.15s;
+    }
+    .actions > *:hover,
+    #agent:hover {
+      background: #34557c;
+    }
+    button:active,
+    a:active {
+      transform: scale(0.97);
+    }
+    footer a:hover {
+      color: var(--accent);
+    }
+    .copied .check {
+      color: #a1f2c6;
     }
     .later span {
       text-wrap: balance;
@@ -336,9 +460,6 @@
       color: var(--ink);
       content: "Lenke kopiert";
     }
-    .actions button {
-      font-weight: 600;
-    }
     footer {
       flex-wrap: wrap;
       gap: 22px;
@@ -348,225 +469,11 @@
     .answer {
       overflow-wrap: anywhere;
     }
-    .scene::before {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      content: "";
-      background: radial-gradient(
-        ellipse 42% 12% at 50% 54%,
-        #f7efd9 12%,
-        transparent 85%
-      );
-      opacity: 0;
-    }
-    @media (min-aspect-ratio: 5 / 4) and (max-height: 850px) {
-      main:has(.answer:not([hidden])) .scene::before {
-        opacity: 1;
-      }
-    }
     .sr {
       position: absolute;
       max-width: 80vw;
       pointer-events: none;
       clip-path: inset(50%);
-    }
-    .truck {
-      position: absolute;
-      right: 47%;
-      bottom: 1%;
-      width: var(--car);
-      aspect-ratio: 1184 / 569;
-      background: url(/assets/truck.webp) center / 100% no-repeat;
-      transform-origin: 75% 82%;
-      animation:
-        drive 1.65s cubic-bezier(0.27, 0.58, 0.35, 1) both,
-        settle 0.35s 1.56s ease-out;
-    }
-    .wheel {
-      position: absolute;
-      top: 67.1%;
-      left: 25%;
-      width: 13.6%;
-      aspect-ratio: 1;
-      background: url(/assets/truck.webp) 28.95% 94.2% / 735.3% auto;
-      border-radius: 50%;
-      animation: roll 1.65s cubic-bezier(0.27, 0.58, 0.35, 1) both;
-    }
-    .wheel + .wheel {
-      left: 72.6%;
-      background-position-x: 84%;
-    }
-    .bins {
-      position: absolute;
-      bottom: 7.8%;
-      left: 56%;
-      display: flex;
-      gap: calc(var(--car) * 0.015);
-      width: max-content;
-      max-width: 35%;
-    }
-    .bin {
-      width: calc(var(--car) * 0.135);
-      min-width: 0;
-      aspect-ratio: 111 / 174;
-      background: url(/assets/bins.webp) var(--x) 54% / 566% auto no-repeat;
-      animation: open 0.25s ease-out;
-    }
-    .truck:before,
-    .bin:before {
-      position: absolute;
-      inset: 92% 3% 3%;
-      z-index: -1;
-      content: "";
-      background: #172c35;
-      border-radius: 50%;
-      opacity: 0.3;
-      filter: blur(3px);
-    }
-    .bin {
-      position: relative;
-    }
-    @keyframes open {
-      from {
-        opacity: 0;
-        transform: translateY(-5px);
-      }
-    }
-    @keyframes drive {
-      from {
-        translate: -62vw 0;
-      }
-      to {
-        translate: 0 0;
-      }
-    }
-    @keyframes roll {
-      from {
-        transform: rotate(var(--turn));
-      }
-      to {
-        transform: rotate(0);
-      }
-    }
-    @keyframes settle {
-      40% {
-        transform: rotate(0.7deg) translateY(1px);
-      }
-    }
-    @media (min-aspect-ratio: 2 / 3) and (max-aspect-ratio: 5 / 4) {
-      main {
-        --street: min(80svh, 90vw);
-        --car: 38vw;
-      }
-      .content {
-        padding-top: 7svh;
-      }
-      :root {
-        --large: 6.4vw;
-      }
-    }
-    @media (max-aspect-ratio: 2 / 3) {
-      main {
-        --street: min(100svh, 178vw);
-        --car: min(56vw, 425px);
-      }
-      .truck {
-        right: 39%;
-        bottom: 2%;
-      }
-      .bins {
-        bottom: 9.5%;
-        left: 64%;
-      }
-      .content {
-        padding-top: 10svh;
-        padding-bottom: calc(var(--street) * 0.395);
-      }
-      :root {
-        --large: clamp(38px, 7vw, 68px);
-      }
-    }
-    @media (max-width: 650px) {
-      :root {
-        --large: clamp(36px, 10.6vw, 57px);
-      }
-      header {
-        height: 76px;
-      }
-      .brand {
-        gap: 4px;
-      }
-      #agent {
-        gap: 6px;
-        padding: 0 11px;
-      }
-      .content {
-        padding-top: 6svh;
-      }
-      h1 {
-        display: grid;
-        align-content: center;
-        max-width: 12ch;
-        min-height: 2.16em;
-        margin: auto;
-      }
-      .field {
-        gap: 10px;
-        padding: 7px 7px 7px 15px;
-        border-radius: 17px;
-      }
-      input {
-        font-size: var(--body);
-      }
-      #submit {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-      }
-      .actions {
-        gap: 18px;
-      }
-      .later li {
-        align-items: start;
-      }
-      footer {
-        gap: 12px;
-      }
-    }
-    @media (max-width: 370px) {
-      .brand svg,
-      .actions svg {
-        display: none;
-      }
-      #agent {
-        padding: 0 6px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        transition: none !important;
-        animation: none !important;
-      }
-    }
-    /* Shared review controls and full-bleed illustrations */
-    #version {
-      position: absolute;
-      bottom: 6px;
-      left: 8px;
-      z-index: 2;
-      padding: 4px;
-      font: 12px system-ui;
-      color: white;
-      background: #17191e;
-      border: 1px solid #fff4;
-      border-radius: 6px;
-    }
-    #art {
-      height: 100%;
     }
     .landscape {
       position: absolute;
@@ -574,92 +481,35 @@
       left: 50%;
       width: var(--panorama);
       aspect-ratio: 16 / 9;
+
       transform: translateX(-50%);
+    }
+    /* Keep the sky blend on static layers, clear of the fading windows. */
+    .landscape img,
+    .landscape:after {
+      mask-image: linear-gradient(transparent 25%, #000 65%);
     }
     .landscape img {
       display: block;
       width: 100%;
     }
-    :is(.winter, .press) main {
-      --panorama: max(100vw, min(118svh, 290vw));
-      --street: min(100svh, calc(var(--panorama) * 0.5625));
-      --car: min(25vw, 40svh, 456px);
-    }
-    :is(.winter, .press) .scene::before {
-      display: none;
-    }
-    :is(.winter, .press) .content {
-      padding-bottom: calc(var(--panorama) * 0.227);
-    }
-    :is(.winter, .press) #agent {
-      padding: 0;
-      background: none;
-      border: none;
-    }
-    :is(.winter, .press) #agent:hover {
-      text-decoration: underline;
-    }
-    :is(.winter, .press) .truck {
-      bottom: 0;
-    }
-    :is(.winter, .press) .bins {
-      bottom: calc(var(--panorama) * 0.049);
-    }
-    @media (max-width: 850px) {
-      :is(.winter, .press) main {
-        --car: min(53vw, 360px);
-      }
-      :is(.winter, .press) .truck {
-        right: 39%;
-        bottom: 1.6%;
-      }
-      :is(.winter, .press) .bins {
-        left: 63%;
-      }
-    }
 
-    /* Vinternatt */
-    @font-face {
-      font-family: Bodoni;
-      src: url(/assets/bodoni-moda.woff2);
-      font-display: swap;
-    }
-    .winter {
-      --sky: #0c1e39;
-      --ink: #fffbef;
-      --accent: #ffdb97;
-      --large: min(6.5vw, 10svh);
-    }
-    .winter body {
-      background: var(--sky);
-    }
-    .winter main {
-      background:
-        url(/assets/stars.svg) center top / max(100%, 840px) auto no-repeat,
-        linear-gradient(#09192f, #224676);
-    }
-    .winter .content {
-      padding-bottom: calc(var(--panorama) * 0.245);
-    }
-    .winter .landscape {
-      mask-image: linear-gradient(transparent, #000 55%);
-    }
-    .winter .scene:after {
+    .landscape:after {
       position: absolute;
-      inset: auto 0 0;
-      height: calc(var(--panorama) * 0.5625);
+      inset: 0;
       content: "";
       background: linear-gradient(
-        transparent,
-        #0a214353 25%,
-        #0a2143aa 42%,
-        #102d54c4 51%,
-        transparent 62%
+        #143358 20%,
+        #23466e 42%,
+        #254974e6 51%,
+        #25497475 59%,
+        #25497414 64%,
+        transparent 73%
       );
     }
     /* Five strips share one transparent mask. The source crop spans
        y=960..1400 of the 2560 × 1440 painting, including reflected light. */
-    .winter .landscape i {
+    .landscape i {
       position: absolute;
       top: 66.6667%;
       left: calc(var(--house) * 20%);
@@ -668,88 +518,144 @@
       background:
         url(/assets/unlit.webp) calc(var(--house) * 25%) 0 / 500% 100% no-repeat;
       transition: opacity 0.42s ease;
+      transition-delay: calc(0.7s + (4 - var(--house)) * 0.19s);
+      will-change: opacity;
     }
-    .winter .scene:has(#pickup:not([hidden])) i {
+    .arrived .landscape i {
       opacity: 0;
-      transition-delay: calc(var(--house) * 0.22s);
+      transition-delay: calc(var(--house) * 0.19s);
     }
-    .winter .brand,
-    .winter h1 {
-      font-family: Bodoni, Georgia, serif;
-      font-weight: 400;
+    /* Sprite geometry. Wheel positions refer to the unscaled truck. */
+    .scene {
+      --vehicle: url(/assets/winter-truck.webp);
+      --containers: url(/assets/winter-bins.webp);
+      --car: min(25vw, 40svh, 456px);
+      --park: 47%;
+      --curb: 56%;
+      --rear: 25%;
+      --front: 72.6%;
+      --axle: 67.1%;
+      --diameter: 13.6%;
+      --drive: 1.75s cubic-bezier(0.77, 0, 0.66, 0.92);
     }
-    .winter h1 {
-      line-height: 1.18;
-      letter-spacing: -0.06em;
+    .scene.arrived {
+      --drive: 1.75s cubic-bezier(0.34, 0.08, 0.23, 1) 0.24s;
     }
-    .winter .brand > :first-child,
-    .winter #next {
-      color: var(--accent);
+    @media (max-width: 850px) {
+      .scene {
+        --car: min(53vw, 360px);
+        --park: 39%;
+        --curb: 63%;
+      }
     }
-    .winter .field {
-      background: #0b213fc2;
-      border: 1px solid #deebffa6;
-      border-radius: 50px;
-      box-shadow: 0 12px 40px #00112b26;
-    }
-    .winter input {
-      background: none;
-    }
-    .winter input::placeholder {
-      color: #dae4ee;
-    }
-    .winter #submit {
-      color: #0c203c;
-      border-radius: 50%;
-    }
-    .winter #popup {
-      background: #0d2341;
-    }
-    .winter #results [role="option"] span {
-      color: #dae4ee;
-    }
-    .winter [role="option"]:hover,
-    .winter [aria-selected="true"] {
-      background: #284565;
-    }
-    .winter .later li {
-      border-color: #ffffff47;
-    }
-    .winter .truck,
-    .winter .wheel {
-      background-image: url(/assets/winter-truck.webp);
-    }
-    .winter .bin {
-      background-image: url(/assets/winter-bins.webp);
-    }
-    .winter .truck:before,
-    .winter .bin:before {
-      inset: 91% 1% 0;
-      background: #020e24;
-      opacity: 0.9;
-    }
-    .winter .wheel {
-      animation-delay: 0.38s;
-    }
-    .winter .truck {
-      animation-delay: 0.38s, 1.94s;
-    }
-    .winter .truck:after {
+    .truck {
       position: absolute;
-      top: 70%;
-      left: 91%;
-      width: 66%;
-      height: 32%;
+      right: var(--park);
+      bottom: 0;
+      width: var(--car);
+      aspect-ratio: 800 / 384;
+      background: var(--vehicle) center / 100% no-repeat;
+      transform: translateX(var(--travel, -110vw));
+
+      will-change: transform;
+    }
+    .wheel {
+      position: absolute;
+      top: var(--axle);
+      left: var(--rear);
+      width: var(--diameter);
+      aspect-ratio: 1;
+      background: var(--vehicle) 28.95% 94.2% / 735.3% auto;
+      border-radius: 50%;
+      transform: rotate(var(--turn));
+      will-change: transform;
+    }
+    .wheel + .wheel {
+      left: var(--front);
+      background-position-x: 84%;
+    }
+    .ready .truck,
+    .ready .wheel {
+      transition: transform var(--drive);
+    }
+    .arrived .truck {
+      transform: translateX(0);
+    }
+    .arrived .wheel {
+      transform: rotate(0);
+    }
+    .bins {
+      position: absolute;
+      bottom: calc(var(--panorama) * 0.049);
+      left: var(--curb);
+      display: flex;
+      gap: calc(var(--car) * 0.015);
+      width: max-content;
+      max-width: 35%;
+      opacity: 0;
+      transition: opacity 0.35s 1.3s;
+    }
+    .arrived .bins {
+      opacity: 1;
+      transition-delay: 0s;
+    }
+    .bin {
+      position: relative;
+      width: calc(var(--car) * 0.135);
+      min-width: 0;
+      aspect-ratio: 111 / 174;
+      background: var(--containers) var(--x) 54% / 566% auto no-repeat;
+      filter: brightness(1.18) drop-shadow(0 2px 2px #03142b99);
+    }
+    .truck:before,
+    .bin:before {
+      position: absolute;
+      inset: 91% 1% -2%;
+      content: "";
+      background: radial-gradient(ellipse, #041028 20%, transparent 71%);
+    }
+    .truck:after {
+      position: absolute;
+      inset: 59% -66% -4% 88%;
       content: "";
       background:
-        radial-gradient(ellipse at 29% 78%, #ffe4a988, transparent 58%),
-        linear-gradient(100deg, #fff3baab, transparent 82%);
-      clip-path: polygon(5% 0, 100% 49%, 100% 100%, 24% 100%, 5% 25%);
-      mask-image: radial-gradient(ellipse at 9% 29%, black, transparent 71%);
+        radial-gradient(ellipse 66% 40% at 31% 72%, #ffe39e80, transparent),
+        radial-gradient(ellipse 47% 32% at 9% 31%, #ffe6a9ad, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 10%);
     }
-
-    .winter .lamp,
-    .winter .beacon {
+    .beacon:before {
+      position: absolute;
+      top: -1100%;
+      left: -2400%;
+      width: 4800%;
+      height: 1300%;
+      content: "";
+      background: radial-gradient(ellipse, #ffad4e99, transparent 68%);
+      opacity: 0;
+    }
+    .arrived .beacon:before {
+      animation: sweep 0.78s 0.25s 3;
+    }
+    @keyframes sweep {
+      0% {
+        transform: translateX(-75%);
+      }
+      45% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(75%);
+        opacity: 0;
+      }
+    }
+    @keyframes open {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+    }
+    .lamp,
+    .beacon {
       position: absolute;
       top: 70%;
       left: 93.4%;
@@ -761,14 +667,17 @@
         0 0 6px 3px #ffd27b,
         0 0 30px 9px #ffa3449c;
     }
-    .winter .beacon {
+    .beacon {
       top: 9.6%;
       left: 84.65%;
       background: #ffbf59;
       box-shadow:
         0 0 5px 2px orange,
         0 0 15px 7px #ff8319ad;
-      animation: flash 0.68s 0.38s 3;
+      opacity: 0.6;
+    }
+    .arrived .beacon {
+      animation: flash 0.78s 0.25s 3;
     }
     @keyframes flash {
       0%,
@@ -782,237 +691,87 @@
         transform: scale(1.35);
       }
     }
+
     @media (max-aspect-ratio: 5 / 4) {
-      .winter .content {
+      .content {
         padding-top: 8svh;
       }
-      .winter {
-        --large: 8vw;
+      :root {
+        --large: 7.1vw;
       }
     }
     @media (max-width: 650px) {
-      .winter {
-        --large: 12vw;
+      :root {
+        --large: 11.5vw;
+        --body: 14px;
+        --medium: 18px;
       }
-      .winter h1 {
-        min-height: 2.36em;
-        white-space: pre-line;
+      header {
+        height: 76px;
       }
-      .winter .content {
+      .brand {
+        gap: 6px;
+      }
+      #agent,
+      .actions > * {
+        gap: 6px;
+        padding: 0 8px;
+      }
+      :where(#agent) svg,
+      .actions svg {
+        width: 17px;
+      }
+      .content {
         padding-top: 5svh;
       }
-    }
-
-    /* Plakat */
-    @font-face {
-      font-family: Barlow;
-      src: url(/assets/barlow-condensed.woff2);
-      font-weight: 800;
-      font-display: swap;
-    }
-    .press {
-      --sky: #fcf5e6;
-      --ink: #15291f;
-      --accent: var(--ink);
-      --large: min(9.4vw, 13.5svh);
-      --red: #cc302a;
-    }
-    .press body {
-      background: var(--sky);
-    }
-    .press .landscape {
-      mask-image: linear-gradient(transparent, #000 28%);
-    }
-    .press .brand,
-    .press h1 {
-      font-family: Barlow, Impact, sans-serif;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: -0.025em;
-    }
-    .press .brand > :first-child {
-      stroke-width: 2.6;
-    }
-    .press .content {
-      display: grid;
-      grid-template-rows: auto auto 1fr;
-      grid-template-columns: 52% 44%;
-      justify-content: space-between;
-      padding-top: 5svh;
-      text-align: left;
-    }
-    .press h1 {
-      grid-row: 1 / 4;
-      grid-column: 1;
-      line-height: 0.89;
-      text-wrap: nowrap;
-      white-space: pre-line;
-    }
-    .press h1::first-line {
-      color: var(--red);
-    }
-    .press search,
-    .press #message,
-    .press .answer {
-      grid-column: 2;
-      width: 100%;
-      margin-inline: 0;
-    }
-    .press .search {
-      width: 100%;
-      margin: 1svh 0 0;
-    }
-    .press .field,
-    .press #popup {
-      background: var(--sky);
-      border: 3px solid;
-      border-radius: 0;
-      box-shadow: 6px 6px var(--ink);
-    }
-    .press .field {
-      padding: 0 0 0 18px;
-    }
-    .press #submit {
-      width: 62px;
-      height: 62px;
-      color: var(--sky);
-      border-radius: 0;
-    }
-    .press input {
-      background: none;
-    }
-    .press input::placeholder,
-    .press #results [role="option"] span {
-      color: var(--ink);
-    }
-    .press [role="option"] {
-      border-radius: 0;
-    }
-    .press [role="option"]:hover,
-    .press [aria-selected="true"] {
-      background: #e69f23;
-    }
-    .press .answer,
-    .press #message {
-      margin-top: 24px;
-    }
-    .press #next,
-    .press .actions button {
-      font-weight: 800;
-    }
-    .press .actions {
-      justify-content: start;
-    }
-    .press .later li {
-      border-color: var(--ink);
-    }
-    .press .truck {
-      bottom: 1.2%;
-      background-image: url(/assets/press-truck.svg);
-      animation: register 0.78s cubic-bezier(0.21, 0.72, 0.28, 1) both;
-    }
-    /* Register the red plate separately from the chassis and cab. */
-    .press .truck:after {
-      position: absolute;
-      inset: 0;
-      content: "";
-      background: url(/assets/press-red.svg) center / 100% no-repeat;
-      animation: ink 0.49s 0.12s both;
-    }
-    @keyframes ink {
-      from {
-        transform: translate(-45%, -58%);
-        opacity: 0;
+      h1 {
+        min-height: 2.3em;
+        white-space: pre-line;
       }
-      42% {
-        opacity: 1;
+      .field {
+        gap: 9px;
+        padding: 6px 7px 6px 12px;
       }
-      82% {
-        transform: translate(1%, 2%);
+      .field > svg {
+        width: 19px;
+      }
+      input {
+        font-size: var(--medium);
+      }
+      #submit {
+        width: 44px;
+        height: 44px;
+      }
+      .answer {
+        padding: 0 11px 11px;
+      }
+      .later li {
+        gap: 8px;
+        align-items: start;
+      }
+      .actions {
+        gap: 6px;
+      }
+      footer {
+        gap: 12px;
       }
     }
-    .press .wheel,
-    .press .truck:before,
-    .press .bin:before {
-      display: none;
-    }
-    .press .bin {
-      background: url(/assets/press-bin.svg) center / contain no-repeat;
-      animation: stack 0.36s calc(var(--order) * 0.07s) both;
-    }
-    .press .bins {
-      bottom: calc(var(--panorama) * 0.04);
-    }
-    @keyframes register {
-      0% {
-        transform: translateX(-65vw);
+    @media (max-width: 370px) {
+      :where(#agent) svg,
+      .actions svg {
+        display: none;
       }
-      76% {
-        transform: translateX(3%);
-      }
-      91% {
-        transform: translateX(-1%);
+      .actions > *,
+      #agent {
+        padding: 0 4px;
       }
     }
-    @keyframes stack {
-      0% {
-        transform: translateY(180%);
-      }
-      78% {
-        transform: translateY(-8%);
-      }
-    }
-    @media (max-aspect-ratio: 5 / 4), (max-width: 850px) {
-      .press .content {
-        display: block;
-        padding-top: 2svh;
-      }
-      .press {
-        --large: min(16vw, 12svh);
-      }
-      .press h1 {
-        display: block;
-        max-width: none;
-        min-height: 1.78em;
-        margin: 0;
-      }
-      .press .search {
-        margin: 3svh 0 0;
-      }
-      .press main {
-        --panorama: max(100vw, min(108svh, 270vw));
-      }
-      .press .content {
-        padding-bottom: calc(var(--panorama) * 0.34);
-      }
-      .press .landscape {
-        left: 50%;
-        transform: translateX(max(-50%, min(-31%, -50vw)));
-      }
-    }
-    @media (min-aspect-ratio: 17 / 10) {
-      .press .content {
-        padding-top: 2svh;
-      }
-      .winter .content {
-        padding-top: 1svh;
-      }
-    }
-    @media (max-width: 650px) {
-      #version {
-        right: 6px;
-        bottom: 4px;
-        left: auto;
-      }
-      .press .field {
-        padding-left: 12px;
-      }
-      .press #submit {
-        width: 50px;
-        height: 50px;
-      }
-      .press .search {
-        margin-top: 3svh;
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
       }
     }
     </style>
@@ -1053,45 +812,33 @@
   <body>
     <main>
       <div aria-hidden="true" class="scene">
-        <template id="street">
-          <picture>
-            <source
-              media="(max-aspect-ratio:2/3)"
-              sizes="100vw"
-              srcset="
-                /assets/street-800.webp   800w,
-                /assets/street-1440.webp 1440w
-              "
-            >
-            <img
-              alt=""
-              fetchpriority="high"
-              sizes="100vw"
-              src="/assets/street-1360.webp"
-              srcset="
-                /assets/street-1360.webp 1360w,
-                /assets/street-1920.webp 1920w
-              "
-            >
-          </picture>
-        </template>
-        <div id="art"></div>
-        <div hidden id="pickup">
-          <div class="bins"></div>
-          <div class="truck">
-            <div class="wheel"></div>
-            <div class="wheel"></div>
-            <div class="lamp"></div>
-            <div class="beacon"></div>
-          </div>
+        <div class="landscape">
+          <img
+            alt=""
+            fetchpriority="high"
+            sizes="max(100vw, min(118svh, 290vw))"
+            src="/assets/vinternatt-1344.webp"
+            srcset="
+              /assets/vinternatt-1344.webp 1344w,
+              /assets/vinternatt-1920.webp 1920w
+            "
+          >
+          <i style="--house:0"></i><i style="--house:1"></i
+          ><i style="--house:2"></i><i style="--house:3"></i
+          ><i style="--house:4"></i>
+        </div>
+
+        <div class="bins"></div>
+        <div class="truck">
+          <div class="wheel"></div>
+          <div class="wheel"></div>
+          <div class="lamp"></div>
+          <div class="beacon"></div>
         </div>
       </div>
       <header>
         <a class="brand" href="/"
-          ><svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M2 11 12 2l10 9M5 9v12h14V9M10 21v-7h4v7" />
-          </svg
-          >Henteplan</a
+          ><img alt="" src="/assets/mark.svg">Henteplan</a
         >
         <button id="agent" lang="en" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -1107,72 +854,69 @@
       <div class="content">
         <h1>Når hentes avfallet?</h1>
         <noscript>Slå på JavaScript for å søke etter en adresse.</noscript>
-        <search>
-          <form class="search">
-            <div class="field">
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <circle cx="10" cy="10" r="7" />
-                <path d="m15 15 6 6" />
-              </svg>
-              <input
-                aria-autocomplete="list"
-                aria-controls="results"
-                aria-expanded="false"
-                aria-label="Adresse"
-                autocomplete="off"
-                id="search"
-                placeholder="Skriv inn adressen din"
-                role="combobox"
-                spellcheck="false"
-              >
-              <button aria-label="Søk" id="submit" type="submit">
+        <div class="sign">
+          <search>
+            <form class="search">
+              <div class="field">
                 <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M4 12h16m-7-7 7 7-7 7" />
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="m15 15 6 6" />
                 </svg>
+                <input
+                  aria-autocomplete="list"
+                  aria-controls="results"
+                  aria-expanded="false"
+                  aria-label="Adresse"
+                  autocomplete="off"
+                  id="search"
+                  placeholder="Skriv inn adressen din"
+                  role="combobox"
+                  spellcheck="false"
+                >
+                <button aria-label="Søk" id="submit" type="submit">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M4 12h16m-7-7 7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+              <div hidden id="popup">
+                <p hidden id="hint" role="status"></p>
+                <div aria-label="Adresser" id="results" role="listbox"></div>
+              </div>
+            </form>
+          </search>
+          <p hidden id="message" role="status"></p>
+          <section aria-label="Henteplan" class="answer" hidden>
+            <p id="next"></p>
+            <ul class="later"></ul>
+            <div class="actions">
+              <button
+                id="subscribe"
+                title="Kopier lenke til kalenderabonnement"
+                type="button"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <g class="copy">
+                    <rect height="16" rx="3" width="18" x="3" y="5" />
+                    <path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5" />
+                  </g>
+                  <path class="check" d="m4 12 5 5L20 6" />
+                </svg><span>Abonner i kalender</span>
               </button>
+              <a
+                download="henteplan.ics"
+                href="/api/v1/schedule.ics"
+                id="download"
+                ><svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+                </svg
+                >Last ned .ics</a
+              >
             </div>
-            <div hidden id="popup">
-              <p hidden id="hint" role="status"></p>
-              <div aria-label="Adresser" id="results" role="listbox"></div>
-            </div>
-          </form>
-        </search>
-        <p hidden id="message" role="status"></p>
-        <section aria-label="Henteplan" class="answer" hidden>
-          <p id="next"></p>
-          <ul class="later"></ul>
-          <div class="actions">
-            <button
-              id="subscribe"
-              title="Kopier lenke til kalenderabonnement"
-              type="button"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <g class="copy">
-                  <rect height="16" rx="3" width="18" x="3" y="5" />
-                  <path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5" />
-                </g>
-                <path class="check" d="m4 12 5 5L20 6" />
-              </svg><span>Abonner i kalender</span>
-            </button>
-            <a
-              download="henteplan.ics"
-              href="/api/v1/schedule.ics"
-              id="download"
-              ><svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
-              </svg
-              >Last ned .ics</a
-            >
-          </div>
-        </section>
+          </section>
+        </div>
         <p class="sr" id="announcement" role="status"></p>
       </div>
-      <select aria-label="Design" id="version">
-        <option value="0">0 Nabolaget</option>
-        <option value="1">1 Vinternatt</option>
-        <option value="2">2 Plakat</option>
-      </select>
     </main>
     <footer>
       <a href="/docs">API-dokumentasjon</a
@@ -1190,53 +934,11 @@
     const submit = $("#submit");
     const unavailable =
       "Henteplanen for denne kommunen er ikke tilgjengelig nå.";
-    // Review variants share the form, selection and live schedule.
-    const versions = ["neighbourhood", "winter", "press"];
-    const version = $("#version");
-    const page = new URL(location.href);
     const lastWord = / (\S+)$/;
     function headline(text) {
-      title.textContent =
-        version.value === "0" ? text : text.replace(lastWord, "\n$1");
+      title.textContent = text.replace(lastWord, "\n$1");
     }
-    function changeVersion() {
-      const index = version.selectedIndex;
-      document.documentElement.className = versions[index];
-      headline(title.textContent.replace("\n", " "));
-      const art = $("#art");
-      if (index === 0) {
-        art.replaceChildren($("#street").content.cloneNode(true));
-      } else {
-        const panorama = document.createElement("div");
-        panorama.className = "landscape";
-        const image = new Image();
-        const scene = index === 1 ? "vinternatt" : "plakat";
-        image.alt = "";
-        image.fetchPriority = "high";
-        image.sizes = "max(100vw, min(118svh, 290vw))";
-        image.srcset = `/assets/${scene}-1344.webp 1344w, /assets/${scene}-1920.webp 1920w`;
-        panorama.append(image);
-        if (index === 1) {
-          for (let house = 0; house < 5; house += 1) {
-            const mask = document.createElement("i");
-            mask.style.setProperty("--house", house);
-            panorama.append(mask);
-          }
-        }
-        art.replaceChildren(panorama);
-      }
-      $(".brand").href = index ? `/?v=${index}` : "/";
-    }
-    version.value = page.searchParams.get("v") || "0";
-    if (version.selectedIndex < 0) {
-      version.selectedIndex = 0;
-    }
-    changeVersion();
-    version.onchange = () => {
-      page.searchParams.set("v", version.value);
-      history.replaceState(null, "", page);
-      changeVersion();
-    };
+    headline(question);
     let session = newSession();
     let request,
       timer,
@@ -1325,7 +1027,7 @@
       closeList();
       message();
       headline(question);
-      $("#pickup").hidden = true;
+      $(".scene").classList.remove("arrived");
       $(".answer").hidden = true;
       selected = !!address;
       $("#subscribe").classList.remove("copied");
@@ -1574,6 +1276,28 @@
       });
       return text[0].toUpperCase() + text.slice(1);
     }
+    function showFractions(names, types) {
+      const parts =
+        names.length > 2
+          ? new Intl.ListFormat("nb-NO").formatToParts(names)
+          : names.map((value) => ({ type: "element", value }));
+      for (const { type, value } of parts) {
+        if (type === "literal") {
+          $("#next").append(value);
+          continue;
+        }
+        if (names.length === 2 && value === names[1]) {
+          $("#next").append(" · ");
+        }
+        const item = document.createElement("span");
+        item.textContent = value;
+        item.style.setProperty(
+          "--lid",
+          bins[types.get(value)]?.lid ?? "#ccd7e2"
+        );
+        $("#next").append(item);
+      }
+    }
     function render(pickups) {
       message();
       $(".answer").hidden = false;
@@ -1601,10 +1325,7 @@
         }
         if (seen.size === 0) {
           headline(date(iso, true));
-          $("#next").textContent =
-            names.length > 2
-              ? new Intl.ListFormat("nb-NO").format(names)
-              : names.join(" · ");
+          showFractions(names, types);
           $("#announcement").textContent =
             `${title.textContent}: ${$("#next").textContent}`;
           showTruck([...types.values()]);
@@ -1623,35 +1344,40 @@
         }
       }
     }
+    // Horizontal sprite offsets and the corresponding lid colours.
+    const bins = {
+      food: { lid: "#84ec9f", x: 2.7 },
+      garden: { lid: "#84ec9f", x: 2.7 },
+      glass_metal: { lid: "#8ce1d7", x: 97.2 },
+      paper: { lid: "#65bcff", x: 50 },
+      plastic: { lid: "#db9afb", x: 73.6 },
+      residual: { lid: "#ccd7e2", x: 26.3 },
+    };
     function showTruck(categories) {
-      const offsets = {
-        food: 2.7,
-        garden: 2.7,
-        glass_metal: 97.2,
-        paper: 50,
-        plastic: 73.6,
-        residual: 26.3,
-      };
       $(".bins").replaceChildren(
-        ...categories.map((category, index) => {
+        ...categories.map((category) => {
           const bin = document.createElement("div");
           bin.className = "bin";
-          bin.style.setProperty("--order", index);
-          bin.style.setProperty("--x", `${offsets[category] ?? 26.3}%`);
+          bin.style.setProperty(
+            "--x",
+            `${bins[category]?.x ?? bins.residual.x}%`
+          );
           return bin;
         })
       );
-      $("#pickup").hidden = false;
-      // The poster wheels are printed into the truck.
-      const radius = $(".wheel").offsetWidth / 2;
-      if (!radius) {
-        return;
-      }
-      $(".truck").style.setProperty(
-        "--turn",
-        `${(-innerWidth * 0.62) / radius}rad`
-      );
+
+      $(".scene").classList.add("ready", "arrived");
     }
+    function syncWheels() {
+      const radius = Number.parseFloat(getComputedStyle($(".wheel")).width) / 2;
+      // Start with the entire light pool outside the frame.
+      const truck = $(".truck");
+      const travel = -truck.offsetLeft - truck.offsetWidth * 1.7;
+      truck.style.setProperty("--travel", `${travel}px`);
+      truck.style.setProperty("--turn", `${travel / radius}rad`);
+    }
+    syncWheels();
+    window.addEventListener("resize", syncWheels);
     async function copy(button, text, feedback) {
       try {
         if (navigator.clipboard) {
