@@ -4,9 +4,35 @@ import type { AddressMatch, ProviderMeta, WasteProvider } from "./types";
 
 interface OsloService {
   Fraksjon: { Id: number; Tekst: string };
-  Hyppighet: string;
+  Hyppighet: string | { Tekst: string };
   TommeDato: string;
-  TommeUkedag: string;
+}
+
+interface OsloHouse {
+  Bokstav: string;
+  HentePunkts: { Tjenester: OsloService[] }[];
+}
+
+type OsloResult = OsloHouse | OsloService;
+
+// Oslo sends this date while it does not know the next pickup.
+const UNKNOWN_DATE = "01.01.0001";
+
+/** The services of the house itself. Oslo also sends other entrances. */
+export function osloServices(
+  result: OsloResult[],
+  letter: string
+): OsloService[] {
+  const houses = result.filter((r): r is OsloHouse => "HentePunkts" in r);
+  const own = houses.filter(
+    (h) => (h.Bokstav ?? "").toLowerCase() === letter.toLowerCase()
+  );
+  return [
+    ...result.filter((r): r is OsloService => "Fraksjon" in r),
+    ...(own.length > 0 ? own : houses).flatMap((h) =>
+      h.HentePunkts.flatMap((point) => point.Tjenester)
+    ),
+  ].filter((s) => s.Fraksjon && s.TommeDato && s.TommeDato !== UNKNOWN_DATE);
 }
 
 interface GeonorgeAddress {
@@ -106,27 +132,31 @@ function getPickups(locationId: string) {
     if (!res.ok) {
       throw new Error(`Oslo calendar fetch failed: ${res.status}`);
     }
-    const body = (await res.json()) as
-      | OsloService[]
-      | { result: OsloService[] };
-    const services = Array.isArray(body) ? body : body.result;
+    const body = (await res.json()) as OsloResult[] | { result: OsloResult[] };
+    const services = osloServices(
+      Array.isArray(body) ? body : body.result,
+      letter
+    );
 
     const today = new Date().toISOString().slice(0, 10);
     const pickups = normalizePickups(
       "oslo",
-      services
-        .filter((svc) => svc.TommeDato && svc.Fraksjon)
-        .flatMap((svc) => {
-          const nextDateIso = parseOsloDate(svc.TommeDato);
-          const dates = generateOsloDates(nextDateIso, svc.Hyppighet);
-          return dates
-            .filter((d) => d >= today)
-            .map((d) => ({
-              date: d,
-              fraction: svc.Fraksjon.Tekst,
-              fractionId: String(svc.Fraksjon.Id),
-            }));
-        })
+      services.flatMap((svc) => {
+        const nextDateIso = parseOsloDate(svc.TommeDato);
+        const dates = generateOsloDates(
+          nextDateIso,
+          typeof svc.Hyppighet === "string"
+            ? svc.Hyppighet
+            : svc.Hyppighet.Tekst
+        );
+        return dates
+          .filter((d) => d >= today)
+          .map((d) => ({
+            date: d,
+            fraction: svc.Fraksjon.Tekst,
+            fractionId: String(svc.Fraksjon.Id),
+          }));
+      })
     );
 
     pickups.sort((a, b) => a.date.localeCompare(b.date));

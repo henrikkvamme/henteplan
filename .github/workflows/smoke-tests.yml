@@ -16,11 +16,9 @@ jobs:
       - name: Run smoke tests
         run: |
           set -o pipefail
-          bun test src/tests/e2e --timeout 360000 2>&1 | tee test-output.txt
+          bun test src/tests/e2e --timeout 180000 2>&1 | tee test-output.txt
         continue-on-error: true
         id: smoke
-        env:
-          HENTEPLAN_API_KEYS: ${{ secrets.HENTEPLAN_API_KEYS }}
       - name: Report results to status API
         if: always()
         run: |
@@ -37,15 +35,17 @@ jobs:
               checks+="{\"providerId\":\"$provider\",\"total\":$total,\"passed\":$passed}"
             fi
           done < test-output.txt
+          checks+="]"
 
           if [ "$checks" != "[]" ]; then
-            curl -s -X POST "https://henteplan.no/api/v1/status/report" \
+            # The secret holds the same comma-separated keys as the server.
+            curl -sS --fail-with-body -X POST "https://henteplan.no/api/v1/status/report" \
               -H "Content-Type: application/json" \
-              -H "x-api-key: $HENTEPLAN_API_KEY" \
-              -d "{\"checks\":$checks}" || echo "Failed to report status (non-fatal)"
+              -H "x-api-key: ${HENTEPLAN_API_KEYS%%,*}" \
+              -d "{\"checks\":$checks}" || echo "::warning::henteplan.no did not store the status report"
           fi
         env:
-          HENTEPLAN_API_KEY: ${{ secrets.HENTEPLAN_API_KEY }}
+          HENTEPLAN_API_KEYS: ${{ secrets.HENTEPLAN_API_KEYS }}
       - name: Upload test output
         if: steps.smoke.outcome == 'failure'
         uses: actions/upload-artifact@v4

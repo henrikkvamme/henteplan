@@ -21,7 +21,9 @@ function classifyCachedPickups(
   pickups: WastePickup[]
 ): WastePickup[] {
   const providerId = key.split(":", 1)[0] ?? "unknown";
-  return normalizePickups(providerId, pickups);
+  // A house with several bins of one kind gets the same pickup more than once.
+  const unique = new Map(pickups.map((p) => [`${p.date}/${p.fractionId}`, p]));
+  return normalizePickups(providerId, [...unique.values()]);
 }
 
 export async function withFallback(

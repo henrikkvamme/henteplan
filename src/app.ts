@@ -7,6 +7,7 @@ import { errorHandler } from "./middleware/error-handler";
 import { rateLimiter } from "./middleware/rate-limit";
 import { detectRoute } from "./routes/detect";
 import { geocodeRoute } from "./routes/geocode";
+import { housesRoute } from "./routes/houses";
 import { icalRoute } from "./routes/ical";
 import { providersRoute } from "./routes/providers";
 import { scheduleRoute } from "./routes/schedule";
@@ -38,6 +39,8 @@ export function createApp() {
   app.use("/api/v1/providers", rateLimiter({ max: 120, window: 60 }));
   app.use("/api/v1/detect", rateLimiter({ max: 120, window: 60 }));
 
+  app.use("/api/internal/houses", rateLimiter({ max: 30, window: 60 }));
+
   // API routes
   app.route("/", providersRoute);
   app.route("/", searchRoute);
@@ -48,6 +51,7 @@ export function createApp() {
 
   // Internal routes (server-side Mapbox proxy for web interface)
   app.route("/", geocodeRoute);
+  app.route("/", housesRoute);
 
   // SEO routes (robots.txt, sitemap, llms.txt, manifest, etc.)
   app.route("/", seoRoutes);
