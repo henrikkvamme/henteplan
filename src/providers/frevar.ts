@@ -65,7 +65,7 @@ const meta: ProviderMeta = {
 
 async function searchAddress(query: string): Promise<AddressMatch[]> {
   const where = `ADRESSE LIKE '${query.toUpperCase().replace(/'/g, "''")}%' AND KOMMUNEID=3107`;
-  const url = `${FREVAR_BASE}/Matrikkel/Eiendomskart/MapServer/0/query?where=${encodeURIComponent(where)}&outFields=ADRESSE&returnGeometry=false&f=json`;
+  const url = `${FREVAR_BASE}/EiendomMatrikkel/Eiendomskart/MapServer/0/query?where=${encodeURIComponent(where)}&outFields=ADRESSE&returnGeometry=false&f=json`;
   const data = await fetchArcGis<{ ADRESSE: string }>(url, "address search");
 
   const unique = [...new Set(data.features.map((f) => f.attributes.ADRESSE))];
@@ -85,14 +85,15 @@ function getPickups(locationId: string) {
     // Step 1: Look up agreement number if not already known
     if (!avtLnr) {
       const agreementWhere = `UPPER(Adresse)='${address.toUpperCase().replace(/'/g, "''")}' AND AvtStatus=0`;
-      const agreementUrl = `${FREVAR_BASE}/Renovasjon/MinRenovasjon/MapServer/0/query?where=${encodeURIComponent(agreementWhere)}&outFields=AvtLnr&returnGeometry=false&f=json`;
+      const agreementUrl = `${FREVAR_BASE}/InfrastrukturTeknisk/MinRenovasjon/MapServer/0/query?where=${encodeURIComponent(agreementWhere)}&outFields=AvtLnr&returnGeometry=false&f=json`;
       const agreementData = await fetchArcGis<{ AvtLnr: number }>(
         agreementUrl,
         "agreement lookup"
       );
       const firstFeature = agreementData.features[0];
       if (!firstFeature) {
-        throw new Error("FREVAR: no agreement found for address");
+        // The house has no bins of its own, such as a flat or an office.
+        return [];
       }
       avtLnr = String(firstFeature.attributes.AvtLnr);
     }
@@ -105,7 +106,7 @@ function getPickups(locationId: string) {
       .slice(0, 10);
 
     const calWhere = `AvtLnr=${avtLnr} AND Dato>=date'${from}' AND Dato<=date'${to}'`;
-    const calUrl = `${FREVAR_BASE}/Renovasjon/MinRenovasjon/MapServer/1/query?where=${encodeURIComponent(calWhere)}&outFields=AvtLnr,Dato,AvfallId&returnGeometry=false&f=json`;
+    const calUrl = `${FREVAR_BASE}/InfrastrukturTeknisk/MinRenovasjon/MapServer/1/query?where=${encodeURIComponent(calWhere)}&outFields=AvtLnr,Dato,AvfallId&returnGeometry=false&f=json`;
     const calData = await fetchArcGis<{
       AvfallId: number;
       AvtLnr: number;

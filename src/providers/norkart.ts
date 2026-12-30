@@ -5,7 +5,7 @@ import type { AddressMatch, ProviderMeta, WasteProvider } from "./types";
 // noinspection SpellCheckingInspection
 const NORKART_APP_KEY = "AE13DEEC-804F-4615-A74E-B4FAC11F0A30";
 const NORKART_PROXY =
-  "https://norkartrenovasjon.azurewebsites.net/proxyserver.ashx";
+  "https://minrenovasjonweb.api.nkprod.no/edge/proxyserver.ashx";
 const NORKART_API = "https://komteksky.norkart.no/MinRenovasjon.Api/api";
 
 interface NorkartCustomer {
@@ -67,10 +67,12 @@ const GEONORGE_FILTER =
   "adresser.kommunenummer,adresser.adressenavn,adresser.adressekode,adresser.nummer,adresser.kommunenavn,adresser.postnummer,adresser.poststed";
 
 function toAddressMatches(addresses: GeonorgeAddress[]): AddressMatch[] {
-  return addresses.map((a) => ({
+  // The entrances of a house share one schedule and one id.
+  const matches = addresses.map((a) => ({
     locationId: `${a.kommunenummer}|${a.adressenavn}|${a.adressekode}|${a.nummer}`,
     label: `${a.adressenavn} ${a.nummer}, ${a.postnummer} ${a.poststed} (${a.kommunenavn})`,
   }));
+  return [...new Map(matches.map((m) => [m.locationId, m])).values()];
 }
 
 async function geonorgeSok(

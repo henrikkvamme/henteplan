@@ -1,36 +1,30 @@
+import { parse as parseHtml } from "node-html-parser";
+import { MONTHS } from "../dates";
 import { normalizePickups } from "../fractions/classifier";
 import { withFallback } from "./cache";
 import type { AddressMatch, ProviderMeta, WasteProvider } from "./types";
 
-const RFD_SERVICE = "https://www.rfd.no/_/service/com.enonic.app.rfd";
+const RFD = "https://www.rfd.no";
 
-// noinspection MagicNumber
-const RFD_FRACTION_MAP: Record<number, string> = {
-  1: "Matavfall",
-  2: "Papiravfall",
-  3: "Restavfall",
-  4: "Glass- og metallemballasje",
-  5: "Glass- og metallemballasje",
-  7: "Plastemballasje",
-  11: "Plastemballasje",
+// The ids that RfD used before December 2026. Calendar subscriptions key their
+// events on them, so they stay.
+const FRACTION_IDS: Record<string, string> = {
+  matavfall: "1",
+  papiravfall: "2",
+  restavfall: "3",
+  "glass- og metallemballasje": "4",
+  plastemballasje: "7",
 };
 
-interface RfdAddress {
-  AdresseBokstav: string;
-  AdresseHusNummer: number;
-  GateId: string;
-  GateNavn: string;
-  KommuneNavn: string;
-  KommuneNummer: number;
-  PostNummer: string;
-  PostSted: string;
-  Text: string;
+interface RfdSuggestion {
+  city: string;
+  label: string;
+  number: string;
+  postalCode: string;
+  street: string;
 }
 
-interface RfdFetchDay {
-  fraksjonId: number;
-  tommedatoer: string[];
-}
+const DATE_RE = /(\d{1,2})\.\s*(\p{L}+)\s+(\d{4})/u;
 
 const meta: ProviderMeta = {
   id: "rfd",
@@ -40,58 +34,91 @@ const meta: ProviderMeta = {
   postalRanges: [[3000, 3099]],
 };
 
-async function searchAddress(query: string): Promise<AddressMatch[]> {
-  const params = new URLSearchParams({
-    address: query,
-    size: "10",
-    type: "pickup",
-  });
-  const url = `${RFD_SERVICE}/addressLookup?${params.toString()}`;
+async function suggestions(query: string): Promise<RfdSuggestion[]> {
+  const url = `${RFD}/_/com.enonic.app.rfd:collectionDaySearch?q=${encodeURIComponent(query)}`;
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`RfD address search failed: ${res.status}`);
   }
-  const data = (await res.json()) as { addresses: RfdAddress[] };
-  return data.addresses.map((a) => ({
-    locationId: `${a.KommuneNummer}|${a.GateId}|${a.GateNavn}|${a.AdresseHusNummer}|${a.AdresseBokstav}`,
-    label: `${a.Text}, ${a.PostNummer} ${a.PostSted}`,
+  const { suggestions: found, type } = (await res.json()) as {
+    suggestions: RfdSuggestion[];
+    type: string;
+  };
+  return type === "address" ? found : [];
+}
+
+async function searchAddress(query: string): Promise<AddressMatch[]> {
+  const found = await suggestions(query);
+  return found.map(({ label, number, postalCode, street }) => ({
+    label,
+    locationId: [street, number, postalCode].join("|"),
   }));
+}
+
+/** Old ids are "region|street code|street|number|letter", without a postcode. */
+async function addressOf(locationId: string): Promise<string[]> {
+  const parts = locationId.split("|");
+  if (parts.length === 3) {
+    return parts;
+  }
+  const [, , street = "", number = "", letter = ""] = parts;
+  const house = letter ? `${number} ${letter}` : number;
+  const same = (await suggestions(`${street} ${house}`)).filter(
+    (s) =>
+      s.street.toLowerCase() === street.toLowerCase() &&
+      s.number.toLowerCase() === house.toLowerCase()
+  );
+  const [only, other] = same;
+  if (!only || other) {
+    throw new Error("RfD: the old address id does not name one address");
+  }
+  return [only.street, only.number, only.postalCode];
+}
+
+export function parseRfdPage(
+  html: string
+): Array<{ date: string; fraction: string; fractionId: string }> {
+  return parseHtml(html)
+    .querySelectorAll("ul.navigationlist--pickup")
+    .flatMap((list) => {
+      const fraction = list
+        .querySelector(".navigationlist__item--title")
+        ?.text.trim();
+      if (!fraction) {
+        return [];
+      }
+      const slug = fraction.toLowerCase();
+      return list
+        .querySelectorAll("li")
+        .filter((li) => !li.classList.contains("navigationlist__item--title"))
+        .flatMap((li) => {
+          const [, day = "", name = "", year] = li.text.match(DATE_RE) ?? [];
+          const month = MONTHS[name.toLowerCase()];
+          return month
+            ? {
+                date: `${year}-${month}-${day.padStart(2, "0")}`,
+                fraction,
+                fractionId: FRACTION_IDS[slug] ?? slug.replace(/\s+/gu, "-"),
+              }
+            : [];
+        });
+    });
 }
 
 function getPickups(locationId: string) {
   return withFallback(`rfd:${locationId}`, async () => {
-    const [regionId, streetCode, street, houseNumber, letter] =
-      locationId.split("|");
-    const params = new URLSearchParams({
-      region_id: regionId ?? "",
-      street_code: streetCode ?? "",
-      street: street ?? "",
-      house_number: houseNumber ?? "",
-      address_letter: letter ?? "",
-      pickupLimit: "500",
-    });
-    const url = `${RFD_SERVICE}/pickupDays?${params.toString()}`;
-    const res = await fetch(url);
+    const [gate = "", nr = "", postnr = ""] = await addressOf(locationId);
+    // "utskrift" is the print view, which lists every known date.
+    const params = new URLSearchParams({ gate, nr, postnr, utskrift: "1" });
+    const res = await fetch(`${RFD}/?${params}`);
     if (!res.ok) {
       throw new Error(`RfD calendar fetch failed: ${res.status}`);
     }
-    const data = (await res.json()) as { fetchDays: RfdFetchDay[] };
 
     const today = new Date().toISOString().slice(0, 10);
     const pickups = normalizePickups(
       "rfd",
-      data.fetchDays.flatMap((entry) => {
-        const fraction =
-          RFD_FRACTION_MAP[entry.fraksjonId] ?? `Fraksjon ${entry.fraksjonId}`;
-        return entry.tommedatoer
-          .map((d) => d.slice(0, 10))
-          .filter((d) => d >= today)
-          .map((d) => ({
-            date: d,
-            fraction,
-            fractionId: String(entry.fraksjonId),
-          }));
-      })
+      parseRfdPage(await res.text()).filter((p) => p.date >= today)
     );
 
     pickups.sort((a, b) => a.date.localeCompare(b.date));

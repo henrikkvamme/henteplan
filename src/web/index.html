@@ -314,6 +314,14 @@
         box-shadow 0.2s ease;
     }
 
+    .entrance {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
     .pickup-item:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-lg);
@@ -806,6 +814,7 @@
     const pickupListEl = document.getElementById("pickup-list");
     const btnCopy = document.getElementById("btn-copy");
     const btnDownload = document.getElementById("btn-download");
+    const actionsEl = document.querySelector(".schedule-actions");
     const toastEl = document.getElementById("toast");
 
     let debounceTimer = null;
@@ -826,6 +835,8 @@
     });
 
     function showSkeleton() {
+      // The calendar buttons belong to a shown plan.
+      actionsEl.style.visibility = "hidden";
       pickupListEl.innerHTML = Array.from({length: 4}, (_, i) =>
         `<div class="skeleton-item" style="animation-delay:${i * 100}ms">
           <div class="skeleton-dot"></div>
@@ -965,45 +976,74 @@
         const provider = detectData.provider;
 
         if (!provider) {
-          pickupListEl.innerHTML = emptyHTML("Fant ingen renovasjonstjeneste for dette området.");
-          scheduleEl.classList.add("visible");
-          spinnerEl.classList.remove("visible");
+          showMessage("Fant ingen renovasjonstjeneste for dette området.");
           return;
         }
 
-        const searchParams = new URLSearchParams({
-          q: addressName,
-          provider: provider.id,
-        });
-        const searchRes = await fetch(`${API}/api/v1/search?${searchParams}`);
-        const searchData = await searchRes.json();
-        const results = searchData.results || [];
+        const houses = await fetch(
+          `${API}/api/internal/houses?${new URLSearchParams({ provider: provider.id, q: addressName, postalCode, city })}`
+        );
+        if (!houses.ok) {
+          throw new Error("Address search failed");
+        }
+        const { results } = await houses.json();
 
         if (results.length === 0) {
-          pickupListEl.innerHTML = emptyHTML("Fant ingen treff hos renovasjonstjenesten. Prøv en annen adresse.");
-          scheduleEl.classList.add("visible");
-          spinnerEl.classList.remove("visible");
+          showMessage(`${provider.name} har ingen henteplan for denne adressen.`);
           return;
         }
-
-        const match = results[0];
-        currentProvider = match.provider;
-        currentLocationId = match.locationId;
-
-        const icsUrl = `${API}/api/v1/schedule.ics?provider=${encodeURIComponent(currentProvider)}&locationId=${encodeURIComponent(currentLocationId)}`;
-        btnDownload.href = icsUrl;
-
-        const scheduleRes = await fetch(
-          `${API}/api/v1/schedule?provider=${encodeURIComponent(currentProvider)}&locationId=${encodeURIComponent(currentLocationId)}`
-        );
-        const scheduleData = await scheduleRes.json();
-        renderSchedule(scheduleData.pickups || []);
+        if (results.length > 1) {
+          showEntrances(provider.id, results);
+          return;
+        }
+        await showPickups(provider.id, results[0].locationId);
       } catch {
-        pickupListEl.innerHTML = emptyHTML("Kunne ikke hente data. Prøv igjen.");
-        scheduleEl.classList.add("visible");
+        showMessage("Kunne ikke hente data. Prøv igjen.");
       } finally {
         spinnerEl.classList.remove("visible");
       }
+    }
+
+    function showMessage(text) {
+      scheduleTitleEl.textContent = "Henteplan";
+      pickupListEl.innerHTML = emptyHTML(text);
+      scheduleEl.classList.add("visible");
+    }
+
+    function showEntrances(providerId, results) {
+      scheduleTitleEl.textContent = "Velg oppgang";
+      pickupListEl.innerHTML = "";
+      for (const result of results) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pickup-item entrance";
+        button.textContent = result.label;
+        button.addEventListener("click", async () => {
+          searchInput.value = result.label;
+          showSkeleton();
+          try {
+            await showPickups(providerId, result.locationId);
+          } catch {
+            showMessage("Kunne ikke hente data. Prøv igjen.");
+          }
+        });
+        pickupListEl.appendChild(button);
+      }
+      scheduleEl.classList.add("visible");
+    }
+
+    async function showPickups(providerId, locationId) {
+      currentProvider = providerId;
+      currentLocationId = locationId;
+      const params = new URLSearchParams({ provider: providerId, locationId });
+      btnDownload.href = `${API}/api/v1/schedule.ics?${params}`;
+
+      const res = await fetch(`${API}/api/v1/schedule?${params}`);
+      if (!res.ok) {
+        throw new Error("Schedule failed");
+      }
+      renderSchedule((await res.json()).pickups);
+      actionsEl.style.visibility = "visible";
     }
 
     function renderSchedule(pickups) {
@@ -1011,7 +1051,7 @@
       pickupListEl.innerHTML = "";
 
       if (pickups.length === 0) {
-        pickupListEl.innerHTML = emptyHTML("Ingen kommende hentinger funnet.");
+        pickupListEl.innerHTML = emptyHTML("Renovasjonstjenesten har ingen hentedager ute for denne adressen nå.");
         scheduleEl.classList.add("visible");
         return;
       }

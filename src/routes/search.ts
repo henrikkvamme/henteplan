@@ -1,5 +1,7 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { closestFirst } from "../addresses/house";
 import { getAllProviders, getProvider } from "../providers/registry";
+import { searchProvider } from "../providers/search";
 import {
   apiErrorResponse,
   internalErrorResponse,
@@ -67,7 +69,7 @@ app.openapi(route, async (c) => {
         404 as any
       );
     }
-    const matches = await provider.searchAddress(q);
+    const matches = closestFirst(q, await searchProvider(provider, q));
     return c.json(
       {
         results: matches.map((m) => ({ ...m, provider: providerId })),
@@ -80,7 +82,7 @@ app.openapi(route, async (c) => {
   const providers = getAllProviders();
   const results = await Promise.allSettled(
     providers.map(async (p) => {
-      const matches = await p.searchAddress(q);
+      const matches = closestFirst(q, await searchProvider(p, q));
       return matches.map((m) => ({ ...m, provider: p.id }));
     })
   );
