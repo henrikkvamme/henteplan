@@ -12,6 +12,9 @@ import {
 const RETRY_DELAY_MS = 30 * 1000;
 const PROVIDER_TIMEOUT = 3 * 60 * 1000; // noinspection MagicNumber
 
+// Norkart refuses our calls until we have our own API key, so do not call it daily.
+const SKIPPED = new Set(["norkart"]);
+
 interface AddressTestResult {
   error?: string;
   pickups: number;
@@ -76,6 +79,10 @@ test("every provider has test addresses", () => {
 
 describe("providers", () => {
   for (const [providerId, addresses] of Object.entries(PROVIDER_FIXTURES)) {
+    if (SKIPPED.has(providerId)) {
+      test.skip(providerId, () => undefined);
+      continue;
+    }
     test.concurrent(
       providerId,
       async () => {
