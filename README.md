@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/web/assets/hero.webp" width="540" alt="Illustration of a Norwegian neighbourhood with colourful waste bins">
+  <img src="src/web/assets/street-1360.webp" width="540" alt="Illustration of a Norwegian neighbourhood">
 </p>
 
 <h1 align="center">Henteplan</h1>
