@@ -506,16 +506,14 @@
         transparent 73%
       );
     }
-    /* Five strips share one transparent mask. The source crop spans
-       y=960..1400 of the 2560 × 1440 painting, including reflected light. */
+    /* The bottom third of the dark painting. Clip between pools of light
+       so each house fades independently without shifting the artwork. */
     .landscape i {
       position: absolute;
-      top: 66.6667%;
-      left: calc(var(--house) * 20%);
-      width: 20%;
-      height: 30.5556%;
-      background:
-        url(/assets/unlit.webp) calc(var(--house) * 25%) 0 / 500% 100% no-repeat;
+      inset: 66.6667% 0 0;
+      background: url(/assets/unlit.webp) center / 100% 100% no-repeat;
+      clip-path: inset(0 var(--right) 0 var(--left));
+      mask-image: linear-gradient(transparent, #000 7%);
       transition: opacity 0.42s ease;
       transition-delay: calc(0.7s + (4 - var(--house)) * 0.19s);
       will-change: opacity;
@@ -528,13 +526,9 @@
     .scene {
       --vehicle: url(/assets/winter-truck.webp);
       --containers: url(/assets/winter-bins.webp);
-      --car: min(25vw, 40svh, 456px);
+      --car: min(20vw, 40svh, 456px);
       --park: 47%;
       --curb: 56%;
-      --rear: 25%;
-      --front: 72.6%;
-      --axle: 67.1%;
-      --diameter: 13.6%;
       --drive: 1.75s cubic-bezier(0.77, 0, 0.66, 0.92);
     }
     .scene.arrived {
@@ -542,7 +536,7 @@
     }
     @media (max-width: 850px) {
       .scene {
-        --car: min(53vw, 360px);
+        --car: min(53vw, calc(var(--panorama) * 0.2));
         --park: 39%;
         --curb: 63%;
       }
@@ -550,9 +544,9 @@
     .truck {
       position: absolute;
       right: var(--park);
-      bottom: 0;
+      bottom: calc(var(--panorama) * 0.018);
       width: var(--car);
-      aspect-ratio: 800 / 384;
+      aspect-ratio: 800 / 334;
       background: var(--vehicle) center / 100% no-repeat;
       transform: translateX(var(--travel, -110vw));
 
@@ -560,18 +554,23 @@
     }
     .wheel {
       position: absolute;
-      top: var(--axle);
-      left: var(--rear);
-      width: var(--diameter);
+      /* Radius 42, centres (227, 281), (339, 281), (661, 281) at 800 × 334. */
+      top: 71.557%;
+      left: 23.125%;
+      width: 10.5%;
       aspect-ratio: 1;
-      background: var(--vehicle) 28.95% 94.2% / 735.3% auto;
+      background: var(--vehicle) 25.838% 95.6% / 952.381% auto;
       border-radius: 50%;
       transform: rotate(var(--turn));
       will-change: transform;
     }
-    .wheel + .wheel {
-      left: var(--front);
-      background-position-x: 84%;
+    .wheel:nth-child(2) {
+      left: 37.125%;
+      background-position-x: 41.48%;
+    }
+    .wheel:nth-child(3) {
+      left: 77.375%;
+      background-position-x: 86.453%;
     }
     .ready .truck,
     .ready .wheel {
@@ -585,7 +584,7 @@
     }
     .bins {
       position: absolute;
-      bottom: calc(var(--panorama) * 0.049);
+      bottom: calc(var(--panorama) * 0.045);
       left: var(--curb);
       display: flex;
       gap: calc(var(--car) * 0.015);
@@ -600,26 +599,27 @@
     }
     .bin {
       position: relative;
-      width: calc(var(--car) * 0.135);
+      width: calc(var(--car) * 0.087);
       min-width: 0;
-      aspect-ratio: 111 / 174;
-      background: var(--containers) var(--x) 54% / 566% auto no-repeat;
-      filter: brightness(1.18) drop-shadow(0 2px 2px #03142b99);
+      aspect-ratio: 220 / 361;
+      background: var(--containers) var(--x) center / 500% auto no-repeat;
+      isolation: isolate;
     }
     .truck:before,
     .bin:before {
       position: absolute;
-      inset: 91% 1% -2%;
+      inset: 92% -3% -5%;
+      z-index: -1;
       content: "";
       background: radial-gradient(ellipse, #041028 20%, transparent 71%);
     }
     .truck:after {
       position: absolute;
-      inset: 59% -66% -4% 88%;
+      inset: 65% -69% -7% 93%;
       content: "";
       background:
-        radial-gradient(ellipse 66% 40% at 31% 72%, #ffe39e80, transparent),
-        radial-gradient(ellipse 47% 32% at 9% 31%, #ffe6a9ad, transparent);
+        radial-gradient(ellipse 66% 32% at 31% 68%, #ffe39e80, transparent),
+        radial-gradient(ellipse 47% 31% at 9% 31%, #ffe6a9ad, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 10%);
     }
     .beacon:before {
@@ -656,8 +656,8 @@
     .lamp,
     .beacon {
       position: absolute;
-      top: 70%;
-      left: 93.4%;
+      top: 72%;
+      left: 96.5%;
       width: 2.5%;
       height: 6%;
       background: #ffffde;
@@ -667,8 +667,8 @@
         0 0 30px 9px #ffa3449c;
     }
     .beacon {
-      top: 9.6%;
-      left: 84.65%;
+      top: 7%;
+      left: 82%;
       background: #ffbf59;
       box-shadow:
         0 0 5px 2px orange,
@@ -822,13 +822,16 @@
               /assets/vinternatt-1920.webp 1920w
             "
           >
-          <i style="--house:0"></i><i style="--house:1"></i
-          ><i style="--house:2"></i><i style="--house:3"></i
-          ><i style="--house:4"></i>
+          <i style="--house:0;--left:0%;--right:81.25%"></i
+          ><i style="--house:1;--left:18.75%;--right:60%"></i
+          ><i style="--house:2;--left:40%;--right:40%"></i
+          ><i style="--house:3;--left:60%;--right:20%"></i
+          ><i style="--house:4;--left:80%;--right:0%"></i>
         </div>
 
         <div class="bins"></div>
         <div class="truck">
+          <div class="wheel"></div>
           <div class="wheel"></div>
           <div class="wheel"></div>
           <div class="lamp"></div>
@@ -1338,12 +1341,12 @@
     }
     // Horizontal sprite offsets and the corresponding lid colours.
     const bins = {
-      food: { lid: "#84ec9f", x: 2.7 },
-      garden: { lid: "#84ec9f", x: 2.7 },
-      glass_metal: { lid: "#8ce1d7", x: 97.2 },
+      food: { lid: "#84ec9f", x: 0 },
+      garden: { lid: "#84ec9f", x: 0 },
+      glass_metal: { lid: "#8ce1d7", x: 100 },
       paper: { lid: "#65bcff", x: 50 },
-      plastic: { lid: "#db9afb", x: 73.6 },
-      residual: { lid: "#ccd7e2", x: 26.3 },
+      plastic: { lid: "#db9afb", x: 75 },
+      residual: { lid: "#ccd7e2", x: 25 },
     };
     function showTruck(categories) {
       $(".bins").replaceChildren(
